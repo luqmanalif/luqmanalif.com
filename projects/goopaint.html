@@ -1,1 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Goo Paint</title>
+<meta name="claude:search" content="A neo-brutalist painting app on a square canvas. Paint on separate layers, give each layer an animated shader such as water, fire, neon or glitch, blend them, then export a PNG or short video.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3efe4;--card:#fff;--ink:#111014;--dot:#11101422;--lime:#c8ff3d;--pink:#ff8fd2;--blue:#8fb4ff;--on:#111014;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#17161c;--card:#24222c;--ink:#f6f2e8;--dot:#f6f2e81c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#17161c;--card:#24222c;--ink:#f6f2e8;--dot:#f6f2e81c}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg) radial-gradient(var(--dot) 1.5px,transparent 2px) 0 0/18px 18px;color:var(--ink);font:600 13px 'Bricolage Grotesque',system-ui,sans-serif;overscroll-behavior:none}
+#app{height:100%;max-width:520px;margin:auto;display:flex;flex-direction:column;gap:12px;padding:12px 14px}
+.row{display:flex;gap:10px;align-items:center}
+h1{font-size:19px;font-weight:800;letter-spacing:-.04em;flex:1;white-space:nowrap}
+button,select{font:inherit;color:var(--ink);background:var(--card);border:2.5px solid var(--ink);border-radius:10px;box-shadow:3px 3px 0 var(--ink);min-height:38px;padding:4px 11px;cursor:pointer}
+button:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #2f6bff;outline-offset:2px}
+button[aria-pressed=true]{background:var(--lime);color:var(--on)}
+#share{background:var(--pink);color:var(--on)}
+#stage{flex:1;min-height:0;display:grid;place-items:center}
+#view{border:2.5px solid var(--ink);border-radius:14px;box-shadow:6px 6px 0 var(--ink);touch-action:none;background:#fff;cursor:crosshair}
+.tools button{flex:1;height:50px;font-weight:800;font-size:14px;display:flex;gap:8px;align-items:center;justify-content:center}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#dot{width:24px;height:24px;border-radius:50%;border:2.5px solid var(--ink)}
+input[type=range]{flex:1;min-width:0;appearance:none;height:14px;border:2.5px solid var(--ink);border-radius:9px;background:var(--card)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:26px;height:26px;border-radius:50%;background:var(--lime);border:2.5px solid var(--ink)}
+input[type=range]::-moz-range-thumb{width:21px;height:21px;border-radius:50%;background:var(--lime);border:2.5px solid var(--ink)}
+label.row{min-height:30px}
+label.row>span{width:60px}
+#panel{background:var(--card);border:2.5px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);padding:12px;max-height:33%;overflow-y:auto;flex:none;display:flex;flex-direction:column;gap:12px}
+#panel[hidden]{display:none}
+#panel>*{flex:none}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.sw{height:40px}
+.sw[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:3px}
+.sh{height:58px;display:flex;align-items:flex-end;padding:3px;overflow:hidden}
+.sh span{width:100%;background:var(--card);color:var(--ink);border-radius:5px;font-size:12px}
+.sh[aria-pressed=true]{outline:4px solid var(--lime);outline-offset:1px}
+input[type=color]{width:100%;height:40px;border:2.5px solid var(--ink);border-radius:10px;padding:0;background:var(--card)}
+.layer button:first-child{flex:1;text-align:left}
+.tabs button{flex:1;font-weight:800;font-size:15px;height:46px}
+#t-layers{background:var(--blue);color:var(--on)}#t-shader{background:var(--pink);color:var(--on)}
+.tabs button[aria-expanded=true]{background:var(--ink);color:var(--bg)}
+#msg{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 62px);transform:translateX(-50%);background:var(--lime);color:var(--on);border:2.5px solid var(--on);border-radius:10px;box-shadow:3px 3px 0 var(--on);padding:8px 12px;width:max-content;max-width:90%}
+#msg:empty{display:none}
+#msg{z-index:4;line-height:1.4}
+#msg button,#msg a{display:inline-block;margin:6px 6px 0 0}
+#msg a{color:#111014;background:#fff;border:2.5px solid #111014;border-radius:10px;box-shadow:3px 3px 0 #111014;padding:7px 12px;text-decoration:none}
+#guide{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:#111014aa}
+#guide[hidden]{display:none}
+#guide>div{background:var(--card);border:2.5px solid var(--ink);border-radius:16px;box-shadow:6px 6px 0 var(--ink);padding:18px;max-width:360px;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:12px}
+#guide h2{font-size:21px}
+#guide ol{padding-left:20px;display:grid;gap:9px;font-size:14px;line-height:1.35}
+</style>
+</head>
+<body>
+<div id="app">
+<header class="row"><h1>Goo Paint</h1><button id="help" aria-label="How to use">?</button><button id="undo">Undo</button><button id="export">Export</button><button id="share">Share</button></header>
+<div id="stage"><canvas id="view" width="768" height="768" aria-label="Painting canvas"></canvas></div>
+<div class="row tools">
+<button id="colour"><span id="dot"></span>Colour</button>
+<button id="brush" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M14 4l6 6-9 9H5v-6z"/></svg>Brush</button>
+<button id="eraser" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 20L3 14 14 3l7 7-10 10zM8 9l7 7M9 20h12"/></svg>Eraser</button>
+</div>
+<label class="row"><span>Size <b id="sv">48</b></span><input id="size" type="range" min="2" max="140" value="48"></label>
+<div id="panel" hidden></div>
+<nav class="row tabs"><button id="t-layers" aria-expanded="false">Layers</button><button id="t-shader" aria-expanded="false">Shader</button></nav>
+</div>
+<div id="msg" role="status"></div>
+<div id="guide" hidden role="dialog" aria-label="How to paint"><div><h2>How to paint with shaders</h2><ol>
+<li>Tap <b>Colour</b>, choose <b>Brush</b> or <b>Eraser</b>, and set the size.</li>
+<li>Paint on the square. Thick strokes show the materials best.</li>
+<li>Open <b>Shader</b> to turn the selected layer into jelly, clay, mud, light and more. Adjust strength, speed and blend.</li>
+<li>Open <b>Layers</b> and tap <b>Add layer</b> to give another part its own shader.</li>
+<li>Try Goo or Jelly on a top layer to see through to the paint below.</li>
+<li>Tap <b>Export</b> to make a looping GIF, or <b>Share</b> to post it with #goopaint. Save your work before leaving, because it isn’t stored.</li>
+</ol><button id="start" aria-pressed="true">Start painting</button></div></div>
+<script>
+const $=i=>document.getElementById(i),S=768,view=$('view'),panel=$('panel');
+const SHADERS=['Plain','Jelly','Goo','Clay','Fire','Stone','Lava','Chrome','Holo','Glow','Galaxy','Cardboard','Mud','Smoke','Light','Lightning'];
+const THUMBS=['#2547ff','radial-gradient(circle at 35% 25%,#fff 0 8%,#ff6bb5 25%,#c51472)','radial-gradient(circle at 35% 30%,#efffc0 0 8%,#8ee000 30%,#2b6b00)','repeating-radial-gradient(circle at 60% 40%,#ffffff22 0 1px,#0000 2px 4px),radial-gradient(circle at 65% 30%,#9aa06a,#3f6238 45%,#14261a)','linear-gradient(0deg,#fff3a0,#ff9a00 40%,#d51500 70%,#2a0500)','linear-gradient(135deg,#c9c3b8,#77726c 50%,#44413f)','linear-gradient(115deg,#1b0d0b 35%,#ff4b00 45%,#ffd23a 50%,#ff4b00 55%,#1b0d0b 65%)','linear-gradient(160deg,#fff,#778 30%,#eef 50%,#334 65%,#ccd)','linear-gradient(120deg,#ffb3e6,#b3f0ff,#d6ffb3,#cbb3ff)','radial-gradient(circle,#fff 0 12%,#00f0ff 30%,#14003a 75%)','radial-gradient(circle at 60% 40%,#ff7ad9,#45209c 45%,#080422)','radial-gradient(#4b3c2288 1px,#0000 1.5px) 0 0/7px 9px,linear-gradient(160deg,#b7a276,#8d794f 55%,#5c4a2c)','radial-gradient(circle at 35% 25%,#d8b58a 0 5%,#75461f 25%,#2b1406)','radial-gradient(circle at 40% 60%,#fff,#99a 40%,#334)','radial-gradient(circle,#fff 0 12%,#ffe97a 30%,#3a2a00 80%)','linear-gradient(115deg,#0a1040 42%,#9cc8ff 47%,#fff 50%,#9cc8ff 53%,#0a1040 58%)'];
+const BLENDS=['Normal','Add','Screen','Multiply'];
+const COLOURS=['#000000','#ffffff','#ff2d55','#ff8a00','#ffe100','#22c55e','#00c2ff','#2547ff','#8b35ff','#ff4fc3','#8b5a2b','#8a8f98'];
+const PAPERS=[['White',1,1,1],['Black',.03,.02,.06],['Cream',1,.95,.82]];
+let layers=[],cur,colour='#2547ff',erase=false,size=48,paper=0,open='',history=[],count=0;
 
+const gl=view.getContext('webgl',{alpha:false});
+function say(t,keep){$('msg').textContent=t;clearTimeout(say.t);if(!keep)say.t=setTimeout(()=>$('msg').textContent='',3500)}
+if(!gl)say('This browser can’t run shaders (WebGL is off).',true);
+
+const VS='attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}';
+const FS=`#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 v;uniform sampler2D T,B,G;uniform float t,k,op;uniform int m;
+float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}
+float cell(vec2 p){vec2 i=floor(p),f=fract(p);float a=8.,b=8.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(x,y);vec2 o=vec2(h(i+g),h(i+g+19.));o=.5+.4*sin(t*.8+6.28*o);float d=length(g+o-f);if(d<a){b=a;a=d;}else if(d<b)b=d;}return b-a;}
+float soft(vec2 u){return texture2D(B,u).r;}
+vec3 nrm(vec2 u,float s){float e=.009;return normalize(vec3((soft(u-vec2(e,0))-soft(u+vec2(e,0)))*s,(soft(u-vec2(0,e))-soft(u+vec2(0,e)))*s,1.));}
+vec3 pal(float x){return .5+.5*cos(6.2831*(x+vec3(0,.33,.67)));}
+vec3 bg(vec2 u){return texture2D(G,u).rgb;}
+vec3 ink(vec2 u){vec4 p=texture2D(T,u);if(p.a<.1){p=vec4(0);for(int i=0;i<8;i++){float an=float(i)*.785;p+=texture2D(T,u+.035*vec2(cos(an),sin(an)));}}return p.rgb/max(p.a,.001);}
+vec3 env(vec3 R){vec3 c=mix(vec3(.16,.1,.09),vec3(.55,.75,1.),smoothstep(-.15,.1,R.y));c+=smoothstep(.75,.98,sin(R.x*7.+t*.8)*.5+.5)*smoothstep(0.,.5,R.y);return c+vec3(1,.9,.8)*exp(-40.*abs(R.y));}
+float spreadSoft(vec2 u,float r){float s=soft(u);for(int i=0;i<16;i++){float an=float(i)*2.39996;s+=soft(u+r*sqrt((float(i)+.5)/16.)*vec2(cos(an),sin(an)));}return s/17.;}
+float grain(vec2 sz,vec2 drift,float spread,float amt){vec2 p=(v+drift)*sz,id=floor(p);vec2 j=vec2(h(id),h(id+31.))-.5;float d=soft((id+.5)/sz-drift+j*spread);return step(h(id+7.),smoothstep(.02,.8,d)*amt)*smoothstep(.62,.3,length(fract(p)-.5));}
+void main(){vec2 u=v;
+if(m==1)u+=k*.011*vec2(sin(v.y*14.+t*4.),sin(v.x*12.+t*3.3));
+vec4 s=texture2D(T,u);float a=s.a,b=soft(u);vec3 base=s.rgb/max(a,.001),c=base,add=vec3(0);
+vec3 L=normalize(vec3(cos(t*.8)*.65,.45+.25*sin(t*1.1),.6)),H=normalize(L+vec3(0,0,1));
+if(m==1){vec3 N=nrm(u,3.2);float d=max(dot(N,L),0.),sp=pow(max(dot(N,H),0.),60.),rim=1.-N.z;
+vec3 thru=bg(u-N.xy*.05)*mix(vec3(1),base,.85);c=mix(thru,base*(.55+.65*d),.55);
+c+=base*.6*pow(max(dot(N.xy,-L.xy),0.),1.)*b+rim*.7*mix(base,vec3(1),.6)+sp;}
+if(m==2){vec2 q=u+(vec2(n(v*8.+t*.8),n(v*8.-t*.7))-.5)*.035*k;float f=soft(q)+.06*sin(t*2.2+v.x*17.+v.y*9.);
+a=smoothstep(.25,.3,f);vec3 col=ink(q),N=nrm(q,4.5);float rim=1.-N.z,edge=1.-smoothstep(.3,.55,f);
+c=bg(u-N.xy*.09)*mix(vec3(1),col,.65);c=mix(c,col,.1+.3*edge+.4*rim);
+vec2 g=v*16.+vec2(sin(t*.5),-t*.5),id=floor(g),o=fract(g)-.5;float r=length(o)-.22*h(id);
+c+=step(.65,h(id+3.))*smoothstep(.07,0.,abs(r))*.35*smoothstep(.4,.7,f);
+c+=pow(max(dot(N,H),0.),90.)*1.2+pow(max(dot(N,normalize(vec3(.5,-.6,.8))),0.),30.)*.35+rim*rim*.6;}
+if(m==3){vec2 q=u+(vec2(n(v*6.),n(v*6.+17.))-.5)*.014;
+a=smoothstep(.34,.39,soft(q));vec3 N=nrm(q,4.2);
+vec2 p=v*6.5,cid=floor(p);float top=-1.,ridge=0.,patch=0.;vec2 dent=vec2(0);
+for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 id=cid+vec2(x,y);vec2 d=p-id-vec2(h(id),h(id+9.));
+float an=h(id+4.)*6.28;mat2 R=mat2(cos(an),sin(an),-sin(an),cos(an));vec2 e=R*d*vec2(1.25,.85);
+float len=length(e),mk=smoothstep(.85,.6,len),pr=h(id+21.);
+if(mk>.01&&pr>top){top=pr;patch=mk;ridge=sin((length(e+vec2(0,.25))+n(e*3.+id)*.12)*105.);dent=d*mk;}}
+N=normalize(N+vec3(dent*.55,0)+vec3(vec2(ridge)*L.xy*.22*patch,0)+vec3(n(v*230.)-.5,n(v*230.+31.)-.5,0)*.3);
+vec3 col=ink(q)*.82+.03;float d=max(dot(N,L),0.);
+c=col*(.38+.75*d)*(1.+ridge*patch*.05);
+c+=vec3(.85,.9,.75)*(pow(max(dot(N,H),0.),14.)*.3+pow(max(dot(N,H),0.),45.)*.2);
+c*=.7+.3*smoothstep(.35,.85,soft(q));}
+if(m==4){vec2 p=v*vec2(8.,5.)-vec2(0,t*3.2);float w=fb(p+2.*vec2(fb(p*1.5-vec2(0,t)),fb(p+4.)));
+float f=0.,far=0.;for(int i=0;i<8;i++){float d=float(i)/8.;float x=soft(v+vec2((w-.5)*.14*d,-d*.2));f=max(f,x*(1.-d*.7));far+=x/8.;}
+f=clamp(f*(.25+w*1.6),0.,1.);
+c=mix(vec3(.45,0,.03),vec3(1,.25,0),smoothstep(.15,.42,f));c=mix(c,vec3(1,.68,.02),smoothstep(.42,.65,f));c=mix(c,vec3(1,.98,.8),smoothstep(.7,.95,f));
+a=smoothstep(.12,.36,f);add=vec3(.9,.3,.03)*far*.5*(1.-a);
+vec2 g=v*40.-vec2(sin(v.y*9.+t),t*9.);add+=vec3(1,.7,.2)*step(.97,h(floor(g)))*smoothstep(.3,0.,length(fract(g)-.5))*smoothstep(0.,.25,far);}
+if(m==5){vec3 N=nrm(u,4.5);float g=fb(v*20.),rock=fb(v*5.+3.);N=normalize(N+vec3(fb(v*20.+vec2(.25,0))-g,fb(v*20.+vec2(0,.25))-g,0)*3.);
+c=mix(vec3(.3,.28,.29),vec3(.8,.75,.66),rock);c=mix(c,c*base*1.9,.35);
+float moss=smoothstep(.55,.72,fb(v*11.+20.))*max(N.y+.3,0.);c=mix(c,vec3(.25,.42,.12),moss*.8);
+c*=.3+1.*max(dot(N,L),0.);c+=(h(floor(v*380.))-.5)*.14;c*=1.-.55*(1.-smoothstep(0.,.018,abs(fb(v*7.+11.)-.5)));c*=.65+.35*smoothstep(.3,.8,b);}
+if(m==6){vec3 N=nrm(u,4.);vec2 p=v*7.+fb(v*5.+t*.2)*1.8-vec2(0,t*.15);float e=cell(p);float hot=(1.-smoothstep(0.,.3,e))*(.75+.25*sin(t*2.5+v.x*9.));
+c=vec3(.14,.07,.06)*(.5+fb(v*30.))*(.4+1.4*max(dot(N,L),0.));c+=vec3(1,.28,0)*hot*1.6+vec3(1,.85,.25)*pow(hot,4.);
+add=vec3(1,.25,0)*b*.55*(1.-a);}
+if(m==7){vec3 N=nrm(u,5.);N=normalize(N+vec3(fb(v*5.+t*.4)-.5,fb(v*5.-t*.35+9.)-.5,0)*.8);
+c=env(reflect(vec3(0,0,-1),N))*mix(vec3(1),base,.45);c+=pow(max(dot(N,H),0.),60.);c*=.7+.3*smoothstep(.2,.7,b);}
+if(m==8){vec3 N=nrm(u,3.);float x=fb(v*3.+vec2(t*.15,-t*.1))*2.+N.x*1.2+N.y*.8+t*.15;c=mix(pal(x),vec3(1),.3)*(.7+.35*max(dot(N,L),0.));
+c+=pow(max(dot(N,H),0.),40.)*.8+.3*pow(.5+.5*sin((v.x-v.y)*18.+t*2.),14.)+pow(1.-N.z,2.)*pal(x+.4);
+c+=step(.985,h(floor(v*200.)))*(.5+.5*sin(t*5.+h(floor(v*200.))*60.));}
+if(m==9){float pu=.85+.15*sin(t*3.);float wide=0.;for(int i=0;i<16;i++){float an=float(i)*.3927;wide+=soft(u+vec2(cos(an),sin(an))*(mod(float(i),2.)<1.?.025:.055));}wide/=16.;
+vec3 col=ink(u);float flow=smoothstep(.45,.8,fb(v*12.+vec2(t*1.3,-t)));
+c=mix(col,vec3(1),clamp(smoothstep(.55,.95,b)*.75+flow*.5,0.,1.));a=smoothstep(.05,.95,b);add=col*clamp(b*.5+spreadSoft(v,.14)*1.3,0.,1.)*pu*(1.-a)*k;}
+if(m==10){vec3 N=nrm(u,3.);vec2 p=v*3.5+N.xy*.4;float q=fb(p+t*.1),r=fb(p+q*2.5-t*.07);
+c=mix(vec3(.03,.01,.12),vec3(.3,.1,.65),smoothstep(.25,.65,r));c=mix(c,vec3(1,.35,.75),smoothstep(.45,.8,q*r*1.9));c=mix(c,base,.25);
+for(int i=0;i<2;i++){float d=float(i)+1.;vec2 y=v*45.*d+N.xy*d*2.+vec2(t*.6/d,0),g=floor(y),f=fract(y)-.5;c+=step(.88,h(g))*smoothstep(.3,0.,length(f))*(.6+.4*sin(t*3.+h(g+4.)*40.))*1.4;}
+c+=pow(1.-N.z,1.5)*vec3(.4,.6,1)+pow(max(dot(N,H),0.),60.)*.7;}
+if(m==11){vec2 q=u+(n(v*60.)-.5)*.006;float face=smoothstep(.36,.39,soft(q));
+float side=smoothstep(.36,.39,soft(q+vec2(-.012,.015)));a=max(face,side);
+vec3 N=nrm(q,3.);float dim=sin(v.x*190.)*sin(v.y*190.+sin(v.x*95.));
+N=normalize(N+vec3(n(v*260.)-.5,n(v*260.+13.)-.5,0)*.35+vec3(0,dim*.07,0));
+vec3 kraft=mix(vec3(.66,.56,.37),base,.12);
+c=kraft*(.9+.2*fb(v*26.))*(1.+(n(v*330.)-.5)*.16);
+c*=1.-.35*step(.962,h(floor(v*250.)));c+=step(.988,h(floor(v*290.)+7.))*.28;
+vec2 g=v*34.,id=floor(g),f=fract(g)-.5-(vec2(h(id+2.),h(id+5.))-.5)*.3;float an=h(id)*3.14;vec2 dir=vec2(cos(an),sin(an));
+float al=clamp(dot(f,dir),-.3,.3);float bend=sin(al*9.+h(id+8.)*6.)*.035;
+c=mix(c,vec3(.93,.89,.78),step(.5,h(id+11.))*smoothstep(.04,.008,length(f-dir*al-vec2(-dir.y,dir.x)*bend))*.6);
+c*=.55+.6*max(dot(N,L),0.);c*=.8+.2*smoothstep(.35,.9,soft(q));
+c=mix(kraft*.36*(.85+.3*n(v*200.)),c,face);}
+if(m==12){float f=b;for(int i=1;i<7;i++){float d=float(i)/6.;float col=smoothstep(.55,.9,n(vec2(v.x*38.,floor(t*.2))));
+f=max(f,soft(v+vec2(0,d*.13*col*(.6+.4*sin(t*.9+v.x*25.))))*(1.-d*.35));}
+a=smoothstep(.27,.34,f+(fb(v*28.)-.5)*.2);vec3 N=nrm(u,3.5);float g=fb(v*13.+vec2(0,t*.12));
+N=normalize(N+vec3(fb(v*13.+vec2(.2,t*.12))-g,fb(v*13.+vec2(0,t*.12+.2))-g,0)*3.5);
+c=mix(vec3(.17,.08,.03),vec3(.47,.28,.12),fb(v*6.+3.));c=mix(c,base,.15);c*=.45+.85*max(dot(N,L),0.);
+c+=vec3(1,.92,.8)*pow(max(dot(N,H),0.),45.)*.9;
+vec2 gr=v*22.,id=floor(gr);float ph=fract(t*.35+h(id));float r=length(fract(gr)-.5);
+c+=step(.82,h(id+4.))*smoothstep(.06,0.,abs(r-.32*ph))*(1.-ph)*.6*smoothstep(.5,.8,b);}
+if(m==13){vec2 p=v*5.-vec2(0,t*.7);vec2 w=vec2(fb(p+t*.25),fb(p+5.2-t*.2));
+float d=spreadSoft(v+(w-.5)*.2-vec2(0,.035),.11);float puff=fb(p*1.6+w*3.);
+a=clamp(d*puff*2.6,0.,.95);c=mix(vec3(.28,.27,.33),vec3(.96,.95,1),smoothstep(.3,.75,puff+w.y*.2));c=mix(c,base,.35);}
+if(m==14){float near=spreadSoft(v,.07),wide=spreadSoft(v,.2);float pu=.88+.12*sin(t*2.5);
+vec3 col=ink(v);a=smoothstep(.15,1.,near)*.9;c=mix(col,vec3(1),smoothstep(.2,.85,near));
+add=col*(near*.6+wide*1.1)*pu*(1.-a)*k;
+vec2 g=v*30.+vec2(sin(t+v.y*7.),-t*1.5);add+=vec3(1)*step(.93,h(floor(g)))*smoothstep(.3,0.,length(fract(g)-.5))*wide*1.5;}
+if(m==15){float near=spreadSoft(v,.09);vec2 p=v*9.+vec2(fb(v*6.+floor(t*9.)),fb(v*6.-floor(t*9.)))*3.;
+float e=abs(fb(p)-.5);float bolt=smoothstep(.035,0.,e)*smoothstep(.04,.35,near);float halo=(.012/(e+.02))*near;
+vec3 col=mix(ink(v),vec3(.55,.75,1),.4);a=clamp(bolt+smoothstep(.55,.95,b)*.5,0.,1.);c=mix(col,vec3(1),bolt);add=col*(halo+near*.35)*(1.-a)*k;}
+if(m==1||m>4&&m<9||m==10)c=mix(base,c,k);
+if(m==2||m==3||m==4||m==9||m>10){vec4 o=texture2D(T,v),x=mix(o,vec4(c*a,a),k);a=x.a;c=x.rgb/max(a,.001);}
+a*=op;gl_FragColor=vec4(clamp(c,0.,1.)*a+add*op,a);}`;
+const U={};
+if(gl){
+const sh=(type,src)=>{const o=gl.createShader(type);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))say(gl.getShaderInfoLog(o),true);return o};
+const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+gl.uniform1i(gl.getUniformLocation(pr,'B'),1);gl.uniform1i(gl.getUniformLocation(pr,'G'),2);
+for(const x of ['t','k','op','m'])U[x]=gl.getUniformLocation(pr,x);
+gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+}
+
+const back=gl&&texture();
+function newLayer(){
+const c=document.createElement('canvas');c.width=c.height=S;
+const l={name:'Layer '+(++count),c,x:c.getContext('2d',{willReadFrequently:true}),shader:1,blend:0,op:1,k:1,speed:1,show:true,dirty:true,time:0};
+if(gl){l.tex=texture();l.soft=texture()}
+return l}
+function texture(){const x=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,x);
+for(const [p,q] of [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,p,q);return x}
+const W=192,small=document.createElement('canvas');small.width=small.height=W;
+const sx=small.getContext('2d',{willReadFrequently:true});let A=new Float32Array(W*W),C=new Float32Array(W*W);
+function blurred(src){sx.clearRect(0,0,W,W);sx.drawImage(src,0,0,W,W);const img=sx.getImageData(0,0,W,W),d=img.data;
+for(let i=0;i<W*W;i++)A[i]=d[i*4+3];
+for(let pass=0;pass<6;pass++){const step=pass%2?W:1,line=pass%2?1:W;
+for(let j=0;j<W;j++){const o=j*line;let sum=0;for(let i=-3;i<=3;i++)sum+=A[o+Math.max(0,i)*step];
+for(let i=0;i<W;i++){C[o+i*step]=sum/7;sum+=A[o+Math.min(W-1,i+4)*step]-A[o+Math.max(0,i-3)*step]}}
+[A,C]=[C,A]}
+for(let i=0;i<W*W;i++){d[i*4]=d[i*4+1]=d[i*4+2]=A[i];d[i*4+3]=255}
+sx.putImageData(img,0,0);return small}
+function render(){
+if(!gl)return;
+const [,r,g,b]=PAPERS[paper];gl.disable(gl.BLEND);gl.clearColor(r,g,b,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.BLEND);
+for(const l of layers){if(!l.show)continue;
+gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,l.soft);
+if(l.dirty)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,blurred(l.c));
+gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,l.tex);
+if(l.dirty){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,l.c);l.dirty=false}
+gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,back);gl.copyTexImage2D(gl.TEXTURE_2D,0,gl.RGB,0,0,S,S,0);gl.activeTexture(gl.TEXTURE0);
+gl.blendFunc(...[[gl.ONE,gl.ONE_MINUS_SRC_ALPHA],[gl.ONE,gl.ONE],[gl.ONE,gl.ONE_MINUS_SRC_COLOR],[gl.DST_COLOR,gl.ONE_MINUS_SRC_ALPHA]][l.blend]);
+gl.uniform1f(U.t,l.time);gl.uniform1f(U.k,l.k);gl.uniform1f(U.op,l.op);gl.uniform1i(U.m,l.shader);
+gl.drawArrays(gl.TRIANGLES,0,3)}
+}
+let last=0,busy=false;
+function loop(now){const d=Math.min((now-last)/1000,.1);last=now;if(!busy){for(const l of layers)l.time=(l.time+d*l.speed)%600;render()}requestAnimationFrame(loop)}
+
+function remember(){history.push({l:cur,d:cur.x.getImageData(0,0,S,S)});if(history.length>15)history.shift()}
+$('undo').onclick=()=>{const h=history.pop();if(!h)return say('Nothing to undo.');h.l.x.putImageData(h.d,0,0);h.l.dirty=true};
+
+let pid=null,px,py;
+const pos=e=>{const r=view.getBoundingClientRect();return[(e.clientX-r.left-view.clientLeft)*S/view.clientWidth,(e.clientY-r.top-view.clientTop)*S/view.clientHeight]};
+function stroke(x,y){const c=cur.x;c.globalCompositeOperation=erase?'destination-out':'source-over';c.strokeStyle=colour;c.lineWidth=size;c.lineCap=c.lineJoin='round';
+c.beginPath();c.moveTo(px,py);c.lineTo(x,y);c.stroke();c.globalCompositeOperation='source-over';px=x;py=y;cur.dirty=true}
+view.onpointerdown=e=>{if(pid!==null||busy)return;if(!cur.show)return say('This layer is hidden. Show it in Layers to paint.');pid=e.pointerId;view.setPointerCapture(pid);remember();[px,py]=pos(e);stroke(px+.01,py)};
+view.onpointermove=e=>{if(e.pointerId===pid)stroke(...pos(e))};
+view.onpointerup=view.onpointercancel=view.onlostpointercapture=e=>{if(e.pointerId===pid)pid=null};
+
+function tool(on){erase=on;$('brush').setAttribute('aria-pressed',!on);$('eraser').setAttribute('aria-pressed',on)}
+$('brush').onclick=()=>tool(false);$('eraser').onclick=()=>tool(true);
+$('size').oninput=e=>{size=+e.target.value;$('sv').textContent=size};
+
+function el(tag,props,parent){const n=Object.assign(document.createElement(tag),props);parent&&parent.append(n);return n}
+function btn(text,fn,parent,on){const b=el('button',{textContent:text,onclick:fn},parent);if(on!==undefined)b.setAttribute('aria-pressed',on);return b}
+function slider(text,key,max,parent){const l=el('label',{className:'row'},parent);el('span',{textContent:text},l);el('input',{type:'range',min:0,max,step:.05,value:cur[key],oninput:e=>cur[key]=+e.target.value},l)}
+function draw(){
+$('dot').style.background=colour;panel.hidden=!open;
+for(const [id,key] of [['t-layers','layers'],['t-shader','shader']])$(id).setAttribute('aria-expanded',open===key);
+panel.textContent='';
+if(open==='colour'){const g=el('div',{className:'grid'},panel);
+for(const c of COLOURS){const b=btn('',()=>{colour=c;tool(false);draw()},g,c===colour);b.className='sw';b.style.background=c;b.ariaLabel='Colour '+c}
+el('input',{type:'color',value:colour,ariaLabel:'Custom colour',oninput:e=>{colour=e.target.value;$('dot').style.background=colour;tool(false)}},panel)}
+if(open==='layers'){
+for(let i=layers.length-1;i>=0;i--){const l=layers[i],r=el('div',{className:'row layer'},panel);
+btn(l.name+(l.shader?', '+SHADERS[l.shader]:''),()=>{cur=l;draw()},r,l===cur);
+btn(l.show?'Hide':'Show',()=>{l.show=!l.show;draw()},r);
+btn('↑',()=>{if(i<layers.length-1){[layers[i],layers[i+1]]=[layers[i+1],l];draw()}},r).ariaLabel='Move up'}
+const r=el('div',{className:'row'},panel);
+btn('Add layer',()=>{if(layers.length>=8)return say('8 layers is the limit.');layers.push(cur=newLayer());draw()},r);
+btn('Clear',()=>{remember();cur.x.clearRect(0,0,S,S);cur.dirty=true},r);
+btn('Delete',()=>{if(layers.length<2)return say('Keep at least one layer.');const i=layers.indexOf(cur);layers.splice(i,1);history=history.filter(h=>h.l!==cur);cur=layers[Math.max(0,i-1)];draw()},r);
+btn('Paper: '+PAPERS[paper][0],()=>{paper=(paper+1)%3;draw()},panel)}
+if(open==='shader'){el('b',{textContent:'Shader for '+cur.name},panel);
+const g=el('div',{className:'grid'},panel);SHADERS.forEach((s,i)=>{const b=btn('',()=>{cur.shader=i;if((i===9||i===14||i===15)&&paper!==1){paper=1;say('Paper set to black so the light shows.')}draw()},g,cur.shader===i);b.className='sh';b.style.background=THUMBS[i];el('span',{textContent:s},b)});
+slider('Strength','k',1,panel);slider('Speed','speed',3,panel);slider('Opacity','op',1,panel);
+const r=el('label',{className:'row'},panel);el('span',{textContent:'Blend'},r);
+const s=el('select',{onchange:e=>cur.blend=+e.target.value},r);BLENDS.forEach((b,i)=>el('option',{value:i,textContent:b},s));s.value=cur.blend}
+fit()}
+function toggle(k){open=open===k?'':k;draw()}
+$('colour').onclick=()=>toggle('colour');$('t-layers').onclick=()=>toggle('layers');$('t-shader').onclick=()=>toggle('shader');
+function fit(){const s=$('stage'),w=Math.max(80,Math.min(s.clientWidth-6,s.clientHeight-6));view.style.width=view.style.height=w+'px'}
+new ResizeObserver(fit).observe($('stage'));
+
+let dl=null;const ready=(async()=>{try{dl=await window.claude?.use('downloads')}catch(e){}})();
+async function save(blob,filename){
+try{if(dl)await dl.save({filename,data:blob});
+else if(!window.claude){const a=el('a',{href:URL.createObjectURL(blob),download:filename});a.click()}
+else return say('Saving isn’t available in this view.');
+}catch(e){say('Not saved. Try again.')}}
+const tick=()=>new Promise(r=>setTimeout(r,20));
+async function gif(sharing){
+if(busy||!gl)return;busy=true;say('Making your GIF…',true);
+const start=layers.map(l=>l.time);
+try{
+const {GIFEncoder,quantize,applyPalette}=await import('https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.esm.js');
+const W=384,N=36,F=8,o=document.createElement('canvas');o.width=o.height=W;const x=o.getContext('2d',{willReadFrequently:true});
+const frames=[];
+for(let j=0;j<N+F;j++){layers.forEach((l,i)=>l.time=start[i]+j/12*l.speed);render();const f=document.createElement('canvas');f.width=f.height=W;f.getContext('2d').drawImage(view,0,0,W,W);frames.push(f)}
+const g=GIFEncoder();
+for(let i=0;i<N;i++){
+x.globalAlpha=1;x.drawImage(frames[i<F?N+i:i],0,0);
+if(i<F){x.globalAlpha=i/F;x.drawImage(frames[i],0,0)}
+const d=x.getImageData(0,0,W,W).data,p=quantize(d,256);g.writeFrame(applyPalette(d,p),W,W,{palette:p,delay:80});
+say('Making your GIF… '+Math.round((i+1)/N*100)+'%',true);await tick()}
+g.finish();ready2(new Blob([g.bytes()],{type:'image/gif'}),sharing);
+}catch(e){say('GIF export failed. Check your connection and try again.')}
+finally{layers.forEach((l,i)=>l.time=start[i]);busy=false}}
+function ready2(blob,sharing){
+const m=$('msg'),tag='#goopaint',q=encodeURIComponent(tag),file=new File([blob],'goopaint.gif',{type:'image/gif'});
+const save1=()=>btn('Save GIF',()=>save(blob,'goopaint.gif'),m),close=()=>btn('Close',()=>say(''),m);
+const links=()=>{say('This browser can’t attach the GIF for you. Save it, then add it to your post.',true);save1();
+for(const [name,url] of [['X','https://twitter.com/intent/tweet?text='],['Threads','https://www.threads.net/intent/post?text='],['WhatsApp','https://wa.me/?text='],['Reddit','https://www.reddit.com/submit?title=']])
+el('a',{textContent:name,href:url+q,target:'_blank',rel:'noopener'},m);close()};
+if(!sharing){say('GIF ready ',true);save1();close()}
+else if(navigator.canShare?.({files:[file]})){say('GIF ready. Pick an app and the GIF goes with it.',true);
+btn('Share GIF',()=>navigator.share({files:[file],text:tag}).then(()=>say(''),e=>{if(e.name!=='AbortError')links()}),m);close()}
+else links()}
+$('export').onclick=()=>gif(false);$('share').onclick=()=>gif(true);
+
+layers.push(cur=newLayer());draw();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
