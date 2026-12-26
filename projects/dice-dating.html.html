@@ -1,0 +1,184 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Surat Dalam Laci</title>
+<meta name="claude:search" content="A Malaysian school romance mystery. Over five days, throw one die at a time to land in a girl's heartbeat zone, hear her memories and find who wrote the letter. Portraits, push-your-luck dice, visual novel.">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#061f38;--ink:#ffeaac;--pink:#ee6a9f;--cyan:#6cc7e8;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.3 'Pixelify Sans',monospace}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:40;background:repeating-linear-gradient(transparent 0 2px,#0003 2px 3px),radial-gradient(transparent 62%,#0008)}
+main{max-width:430px;margin:auto;padding:8px}.art{border:3px solid var(--ink);display:block;width:100%;height:220px;background:#0b2d4f}
+#acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}#acts.three{grid-template-columns:1fr 1fr 1fr}#acts>:only-child{grid-column:1/-1}
+#acts button,#coach button{background:var(--pink);color:#061f38;border:0;border-radius:10px;box-shadow:0 4px 0 #8f2f5a;font-weight:700;font-size:15px;line-height:1.2;padding:9px 6px;min-height:46px}
+#acts button:active{transform:translateY(3px);box-shadow:0 1px 0 #8f2f5a}#hud button{border:1px solid var(--cyan);color:var(--cyan);border-radius:20px;padding:4px}
+.mini{display:block;width:100%;height:92px;border-radius:6px;margin-bottom:5px}
+.box{border:3px solid var(--ink);padding:8px;margin-top:6px;min-height:54px;white-space:pre-line}.row{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.col{flex-direction:column}
+button{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--ink);padding:9px;flex:1;cursor:pointer}button:disabled{opacity:.35}
+#board{height:150px;margin-top:6px;border:10px solid #3b6b9b;background:#1d4a72;position:relative;overflow:hidden;touch-action:none;text-align:center}
+.die{position:absolute;left:0;top:0;width:46px;height:46px;perspective:300px}.cube{width:100%;height:100%;position:relative;transform-style:preserve-3d}
+.face{position:absolute;inset:0;background:var(--ink);border:3px solid var(--pink);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:3px;backface-visibility:hidden}
+b.pip{width:8px;height:8px;background:var(--bg);place-self:center}#shadow{position:absolute;left:0;top:0;width:46px;height:18px;border-radius:50%;background:#0009}
+#tray{min-height:52px}#tray .face{position:relative;width:48px;height:48px;flex:none;padding:3px}
+#meter{position:relative;height:20px;border:2px solid var(--ink)}#meter i{position:absolute;top:0;bottom:0}#zone{background:#ee6a9f77}#fill{left:0;background:var(--cyan);transition:width .3s}
+#heart{display:inline-block;font-size:30px;color:#38587a;animation:beat 1.4s infinite}@keyframes beat{15%{transform:scale(1.4)}30%{transform:scale(1)}45%{transform:scale(1.2)}}
+.spot{position:relative;z-index:21;box-shadow:0 0 0 4px var(--pink),0 0 0 999px #000b;background:var(--bg)}
+#coach{position:fixed;left:12px;right:12px;bottom:12px;max-width:400px;margin:auto;z-index:25;background:var(--bg);border:3px solid var(--pink);padding:12px;white-space:pre-line}#coach:empty{display:none}
+@media(prefers-reduced-motion:reduce){#heart{animation:none}}
+</style></head><body><main id="app"></main><div id="coach" role="dialog"></div>
+<script id="logic">
+// ===== Pure rules: no DOM, no mutation =====
+const GIRLS={aisya:{name:'Aisya',zone:[10,13],trait:'Quiet. Too much scares her off.'},dayah:{name:'Dayah',zone:[13,16],trait:'Bold. She likes you to try hard.'},mei:{name:'Mei',zone:null,trait:'Unpredictable. Her zone moves daily.'}};
+const TOPICS={flavour:['red bean','sweet corn','chocolate'],place:['ferris wheel','carousel','bumper cars'],balloon:['yellow','blue','green']};
+const int=(r,n)=>Math.floor(r()*n);
+const shuffle=(a,r)=>a.map(v=>[r(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+/** New run. The writer matches all three memories; each memory fits exactly two girls. */
+const newRun=r=>{const ids=Object.keys(GIRLS),[writer,two,one]=shuffle(ids,r),keys=shuffle(Object.keys(TOPICS),r);
+ const truth=Object.fromEntries(keys.map(t=>[t,TOPICS[t][int(r,3)]])),ver=same=>Object.fromEntries(keys.map(t=>[t,same.includes(t)?truth[t]:shuffle(TOPICS[t].filter(v=>v!==truth[t]),r)[0]]));
+ const each=f=>Object.fromEntries(ids.map(g=>[g,f(g)])),m=9+int(r,5);
+ return{day:1,writer,truth,memory:{[writer]:{...truth},[two]:ver(keys.slice(0,2)),[one]:ver(keys.slice(2))},heard:each(()=>[]),visits:each(()=>0),hearts:each(()=>0),mei:m,coins:4,items:{add:1,double:1,minus:1,half:0,reroll:0,file:0},used:[]}};
+const zoneOf=(s,g)=>GIRLS[g].zone||[s.mei,s.mei+3];
+const total=d=>d.reduce((a,v)=>a+v,0);
+const judge=(t,[lo,hi])=>t<lo?'short':t>hi?'over':'sweet';
+/** Items change one kept die: +2, x2, -2 (never below 1) or half (rounded up). */
+const useItem=(d,i,item)=>d.map((v,j)=>j!==i?v:{add:v+2,double:v*2,minus:Math.max(1,v-2),half:Math.ceil(v/2)}[item]);
+const rollDie=(s,r)=>s.items.file?2+int(r,5):1+int(r,6);
+const untold=(s,g)=>Object.keys(TOPICS).find(t=>!s.heard[g].includes(t));
+const tell=(s,g)=>{const t=untold(s,g);return t?{...s,heard:{...s.heard,[g]:[...s.heard[g],t]}}:s};
+/** End an encounter. Only the sweet spot wins a heart and a memory. */
+const settle=(s,g,t)=>{const j=judge(t,zoneOf(s,g)),base=j==='sweet'?tell(s,g):s;
+ return{...base,coins:s.coins+(j==='sweet'?6:2),mei:9+((s.mei*7+t)%5),visits:{...s.visits,[g]:s.visits[g]+1},hearts:{...s.hearts,[g]:s.hearts[g]+(j==='sweet'?1:0)}}};
+const SHOP={add:['Ink','+2 on one kept die',5],minus:['Eraser','−2 on one kept die',5],half:['Correction tape','halves one kept die',7],double:['Ribbon','doubles one kept die',8],reroll:['Liquid paper','one extra reroll, permanent',9],file:['Nail file','your die never rolls 1 again',12],gossip:['Gossip','hear one more memory',10]};
+const buy=(s,id)=>{const g=Object.keys(GIRLS).find(x=>untold(s,x)&&s.heard[x].length===Math.min(...Object.keys(GIRLS).filter(y=>untold(s,y)).map(y=>s.heard[y].length)));
+ if(s.coins<SHOP[id][2]||(id==='file'&&s.items.file)||(id==='gossip'&&!g))return s;const p={...s,coins:s.coins-SHOP[id][2]};
+ return id==='gossip'?tell(p,g):{...p,items:{...s.items,[id]:s.items[id]+1}}};
+const ending=(s,g)=>g!==s.writer?(s.hearts[g]>=2?'other':'wrong'):s.hearts[g]>=2&&s.heard[g].length>=2?'best':'found';
+</script>
+<script>
+// ===== Story text =====
+const MEET={aisya:['You reach for a book on the top shelf. So does someone else.','“Oh. You can have it. I’ve read it twice.”',['“What’s it about?”','“Two people who keep missing each other. It’s very annoying. You’d like it.”'],['“Read it a third time. I’ll wait.”','“...That might take all week.” She does not sound upset.']],
+ dayah:['A football rolls to your feet. A girl jogs over, out of breath.','“Nice stop! You’re new, right? We’re one player short on Thursdays.”',['“I’m not very good.”','“Neither is half the team. Come anyway.”'],['“Only if I get to be striker.”','“Big talk! Fine. Prove it on Thursday.”']],
+ mei:['A girl with a clipboard stops you outside the staff room.','“You’re the transfer student. I’m Mei, class monitor. You’re already on my list.”',['“Is that a good list?”','“It’s the only list. So far you’re doing fine.”'],['“Do I get a tour, Monitor?”','“Ten minutes. Keep up, and don’t tell the others I said yes.”']]};
+// Chapters: [scene, landed (memory follows), fell short, went too far]
+const STORY={
+ aisya:[['Aisya has saved the seat opposite her. She pretends she hasn’t.','She closes her book to listen properly.','She nods politely and finds her page again.','She goes pink, gathers her books and hurries to the next aisle.'],['Rain traps you both at the library door.','You share the wait. Neither of you mentions when it stops.','The silence is long. She checks the sky twice.','She steps into the rain just to escape.'],['She hands you a book with a page marked for you.','“I thought of you at this part.”','“Never mind. It was silly.”','“Please stop. Everyone is looking.”'],['It is nearly closing time. She is in no hurry.','“Stay a little. The librarian likes you. So do... other people.”','“I should go.”','“That’s too much for one evening.”']],
+ dayah:[['Dayah is practising penalties alone after school.','She lets you take one, then sits beside you on the grass.','“You’re distracted. Go home, striker.”','“Whoa, slow down!” She jogs off to fetch the ball.'],['Her team lost. She is retying her boots very hard.','Her shoulders drop. “Okay. I needed that.”','“Yeah. Thanks.” She keeps tying.','“Don’t make a speech. I’ll cry, and then I’ll hit you.”'],['She waves two packets of iced Milo at you.','“This one’s yours. I guessed you’d come.”','“Fine, I’ll drink both.”','She laughs so awkwardly she drops them.'],['The floodlights come on. She hasn’t left.','“I like it when you turn up. Don’t make me repeat it.”','“See you, then.”','“Too much! Say it slower next time.”']],
+ mei:[['Mei is stacking exercise books, muttering the count.','You take half. She loses count and doesn’t mind.','“Twenty-nine. Twenty... you made me start again.”','“Are you flirting or applying to be monitor?” She walks off.'],['She is redoing the class noticeboard during recess.','“Hold this. ...You can stay after you let go.”','“Crooked. Everything you touched is crooked.”','She staples her own sleeve to the board.'],['You find her eating alone behind the hall, list put away.','“Sit. This spot is a secret. Was.”','“Recess is nearly over.” It isn’t.','“You’re doing too much.” The list comes back out.'],['She has written your name on a blank page. Nothing else.','“It isn’t a punishment list. I haven’t decided what it is.”','“Forget you saw that.”','She tears out the page, red to the ears.']]};
+const SAY={aisya:['You manage a small “Hi.”','You ask what page she is on.','You ask which book she would save in a fire.','You tell her you like how she explains things.','You say the library is better when she’s in it.','You tell her you came only to see her.'],
+ dayah:['You give a shy thumbs up.','You ask how practice went.','You offer to fetch the ball.','You say you want to see her next match.','You tell her she’s amazing to watch.','You shout that you’re her biggest fan.'],
+ mei:['You say “Morning, Monitor.”','You ask if she needs a hand.','You tease her about the list.','You notice she skipped recess, and ask why.','You tell her she doesn’t have to do it all alone.','You ask to be on her list forever.']};
+const MEMORY={flavour:v=>`“I still buy ${v} ice cream when I miss... something.”`,place:v=>`“I got lost at a funfair once, by the ${v}.”`,balloon:v=>`“I had a ${v} balloon. It flew away and I cried for an hour.”`};
+const LABEL={flavour:'Ice cream',place:'Lost beside',balloon:'Balloon'};
+const EVENTS=[['Help at the canteen','Curry puffs and RM4.',{coins:4}],['Tidy the art room','Someone left a good eraser behind.',{minus:1}],['Wrap library books','You keep the spare ribbon.',{double:1}],['Run errands for a teacher','RM5 for your legs.',{coins:5}],['Sweep the hall','You find RM3 under the stage.',{coins:3}],['Fix a classmate’s bag','She pays in correction tape.',{half:1}],['Tutor a junior','RM4 and a new admirer of your handwriting.',{coins:4}],['Refill the printer','A full bottle of ink is yours.',{add:1}],['Stack chairs','Honest work, RM4.',{coins:4}],['Sell old comics','A collector pays RM6.',{coins:6}]];
+// ===== Drawing, sound and input =====
+const app=document.getElementById('app'),$=id=>document.getElementById(id),rnd=Math.random;
+let S,audio,pulse,raf;
+const tone=(f,d=.1,when=0,vol=.1,type='sine')=>{audio=audio||new AudioContext();audio.resume();const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+d)};
+const beat=ms=>{clearInterval(pulse);if(ms)pulse=setInterval(()=>{tone(68,.13,0,.35);tone(58,.15,.17,.25)},ms)};
+/** Bust-up: eyebrows, a hint of nose and mouth. No eyes. */
+const bust=(id,mood='calm')=>{const skin=id==='dayah'?'#c68662':'#f6cba8',shade=id==='dayah'?'#a96e4f':'#e2ab8a',veil={aisya:['#f7f1e3','#cfc6b4'],dayah:['#34508f','#263b6b']}[id],line='#3a1c2b';
+ const brow={calm:'M122 98q10-4 20-1M158 97q10-3 20 1',happy:'M122 95q10-7 20-2M158 93q10-5 20 2',shy:'M122 99l20-6M158 93l20 6',sad:'M122 101l20-7M158 94l20 7'}[mood];
+ const mouth={calm:'M139 145q11 5 22 0',happy:'M135 141q15 17 30 0q-15 4-30 0Z',shy:'M142 147q8-5 16 1',sad:'M139 150q11-9 22 0'}[mood];
+ const p=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`;
+ return `<svg class="art" id="art" viewBox="0 0 300 270" preserveAspectRatio="xMidYMax meet" role="img" aria-label="${id}, ${mood}">
+ ${p('M0 0h300v270H0Z','#0b2d4f')}${p('M24 0h6v270h-6ZM270 0h6v270h-6Z','#164066')}
+ ${id==='mei'?p('M176 50C236 52 222 130 246 196C206 190 196 140 186 112Z','#1d1426'):''}
+ ${veil?p('M150 30C104 30 93 72 96 112C98 150 82 178 62 204Q150 250 238 204C218 178 202 150 204 112C207 72 196 30 150 30Z',veil[0]):''}
+ ${p('M135 140h30v48q-15 12-30 0Z',shade)}
+ ${p(veil?'M38 270C44 226 70 206 96 200Q150 236 204 200C230 206 256 226 262 270Z':'M42 270C48 218 82 196 134 184L150 204L166 184C218 196 252 218 258 270Z',id==='dayah'?'#eef3f8':'#ffffff')}
+ ${id==='mei'?p('M96 204l20-9 12 45h44l12-45 20 9-6 66H102Z','#2f5fa8')+p('M134 184l16 20-22 8-6-22ZM166 184l-16 20 22 8 6-22Z','#dbe7f3'):''}
+ ${p('M150 56C120 56 110 78 112 108C113 140 132 166 150 166S187 140 188 108C190 78 180 56 150 56Z',skin)}
+ ${veil?p('M150 30C104 30 93 72 96 112C99 150 122 182 150 186C178 182 201 150 204 112C207 72 196 30 150 30ZM150 62C176 62 186 82 185 110C183 142 165 164 150 164S117 142 115 110C114 82 124 62 150 62Z',veil[0],'fill-rule="evenodd"')+p('M112 168Q150 200 188 168Q170 196 150 196T112 168ZM78 204q30 8 52 30q-36-4-52-30Z',veil[1]):p('M108 120C98 62 122 42 154 44C188 46 200 72 192 118C184 96 180 84 170 76C152 90 130 94 114 92Z','#1d1426')+p('M180 52a9 9 0 1 0 1 0Z','#ee6a9f')}
+ ${id==='dayah'?p('M106 70q44-26 88 0l-3 9q-41-22-82 0Z','#ee6a9f'):''}
+ ${p('M194 236h20v18l-10 8-10-8Z','#ee6a9f')}
+ <g fill="none" stroke="${line}" stroke-width="3" stroke-linecap="round"><path d="${brow}"/><path d="M151 112q-1 10-5 15q3 3 8 1" stroke="${shade}" stroke-width="2"/><path d="${mouth}" stroke="#8a2f45" ${mood==='happy'?'fill="#8a2f45"':''}/></g>
+ ${mood==='shy'?'<g fill="#ee6a9f" opacity=".5"><ellipse cx="128" cy="128" rx="10" ry="5"/><ellipse cx="172" cy="128" rx="10" ry="5"/></g>':''}</svg>`};
+/** Screen builder: header, art, text and buttons. */
+const screen=(head,art,text,btns)=>{cancelAnimationFrame(raf);beat(0);app.innerHTML=`<div class="row" id="hud"></div>${art}<div class="box" id="talk"></div><div id="extra"></div><div id="acts"></div>`;hud(head);say(text);buttons(btns);scrollTo(0,0)};
+const say=t=>$('talk').textContent=t;
+const mk=(l,f)=>{const b=document.createElement('button');b.textContent=l;b.onclick=()=>{tone(600,.04);f()};return b};
+const buttons=l=>($('acts').className=[3,5,6].includes(l.length)?'three':'',$('acts')).replaceChildren(...l.map(([a,f])=>mk(a,f)));
+const talk=(head,art,lines,then)=>screen(head,art,lines[0],[['Next',()=>lines.length>1?talk(head,art,lines.slice(1),then):then()]]);
+/** Top bar: every item explains itself when tapped. */
+const hud=head=>{const info=t=>coach([['talk',t]],0,'Close');$('hud').replaceChildren(mk(head,()=>info('Five days until the farewell ceremony.')),mk(`RM${S.coins}`,()=>info('Money for the co-op, open after days 2 and 4.')),
+ mk('Notes',()=>info(notes())),mk('Bag',()=>info(Object.entries(S.items).map(([k,n])=>`${SHOP[k][0]} x${n}: ${SHOP[k][1]}`).join('\n'))))};
+const notes=()=>'LETTER: '+Object.keys(TOPICS).map(t=>S.truth[t]).join(', ')+'\n\n'+Object.entries(GIRLS).map(([k,g])=>`${g.name} ♥${S.hearts[k]}: `+Object.keys(TOPICS).map(t=>`${LABEL[t]} ${S.heard[k].includes(t)?S.memory[k][t]:'?'}`).join(' · ')).join('\n\n');
+/** Spotlight tutorial. */
+const coach=(steps,n=0,last='Got it')=>{document.querySelectorAll('.spot').forEach(e=>e.classList.remove('spot'));const c=$('coach');c.textContent='';if(n>=steps.length)return;const[id,text]=steps[n];$(id).classList.add('spot');$(id).scrollIntoView({block:'nearest'});
+ c.append(text,document.createElement('br'),mk(n===steps.length-1?last:`Next (${n+1}/${steps.length})`,()=>coach(steps,n+1,last)))};
+const PIPS=[[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]],SIDES=['','rotateY(90deg)','rotateX(90deg)','rotateX(-90deg)','rotateY(-90deg)','rotateY(180deg)'],SHOW=[[0,0],[0,-90],[-90,0],[90,0],[0,90],[0,180]];
+const pips=v=>v>6?`<strong style="grid-area:1/1/4/4;place-self:center;color:#061f38;font-size:26px">${v}</strong>`:[1,2,3,4,5,6,7,8,9].map(p=>PIPS[v-1].includes(p)?'<b class="pip"></b>':'<span></span>').join('');
+const cube=()=>'<div class="die" id="live"><div class="cube">'+SIDES.map((r,f)=>`<div class="face" style="transform:${r} translateZ(23px)">${pips(f+1)}</div>`).join('')+'</div></div>';
+/** One die at a time. o = {head, id, zone, intro, items, done(total, dice)} */
+const play=o=>{let dice=[],loose=0,busy=false,picking=null,over=false,rerolls=2+(o.practice?0:S.items.reroll),items={...o.items};
+ screen(o.head,o.art,o.intro,[]);$('extra').innerHTML=`<div id="hb"><span id="heart">♥</span> <span id="num"></span><div id="meter"><i id="zone"></i><i id="fill"></i></div></div><div id="board"></div><div class="row" id="tray" aria-label="Kept dice"></div>`;
+ const board=$('board'),MAX=24,[lo,hi]=o.zone;$('zone').style.cssText=`left:${lo/MAX*100}%;width:${(hi-lo+1)/MAX*100}%`;
+ const meter=()=>{const t=total(dice)+loose,j=judge(t,o.zone);$('fill').style.width=Math.min(100,t/MAX*100)+'%';$('num').textContent=`${t}  (zone ${lo}–${hi})${!t?'':j==='sweet'?' IN THE ZONE':j==='over'?' TOO MUCH':''}`;
+  const ms=!t?0:j==='over'?300:j==='sweet'?500:Math.max(600,1400-t*65),h=$('heart');h.style.animationDuration=(ms||1400)+'ms';h.style.color=j==='sweet'?'#ff3b64':j==='over'?'#8b5cf6':t?'#ee6a9f':'#38587a';h.textContent=j==='over'?'💔':'♥';beat(ms)};
+ const ready=()=>board.innerHTML=`<p>${dice.length<4?'Hold here, swing, release':'Four dice is the most'}</p>`;
+ const tray=()=>$('tray').replaceChildren(...dice.map((v,i)=>{const b=mk('',()=>{if(!picking||over)return;dice=useItem(dice,i,picking);items[picking]--;if(!o.practice)S={...S,items:{...S.items,[picking]:S.items[picking]-1}};picking=null;tone(900,.2);tray();meter();choose()});b.className='face';b.ariaLabel='Kept die '+v;b.innerHTML=pips(v);return b}));
+ const keep=()=>{const v=loose;dice=[...dice,v];loose=0;if(o.id){$('art').outerHTML=bust(o.id,o.zone&&judge(total(dice),o.zone)==='over'?'sad':['sad','calm','calm','happy','happy','shy'][v-1]);say(SAY[o.id][v-1])}ready();tray();meter();choose()};
+ const choose=()=>{if(loose)return buttons([['Keep this die',keep],...(rerolls?[[`Reroll (${rerolls} left)`,()=>{rerolls--;loose=0;ready();meter();choose()}]]:[])]);
+  buttons([...(dice.length<4?[['Throw for me',()=>fling(rnd()*14-7,-9)]]:[]),...(dice.length?[...[['add','Ink +2'],['minus','Eraser −2'],['double','Ribbon ×2'],['half','Tape ½']].filter(([k])=>items[k]).map(([k,l])=>[`${l} (${items[k]})`,()=>{picking=k;say(`Tap a kept die to use ${l}.`)}]),['Say it ♥',()=>{over=true;beat(0);o.done(total(dice))}]]:[])])};
+ /** 3D die with gravity, walls and shadow. */
+ const fling=(vx,vy,x,y)=>{if(busy||loose||over||dice.length>=4)return;busy=true;picking=null;buttons([]);board.innerHTML='<div id="shadow"></div>'+cube();
+  const live=$('live'),shade=$('shadow'),W=board.clientWidth-46,H=board.clientHeight-46,v=o.practice?1+int(rnd,6):rollDie(S,rnd),cap=a=>Math.max(-16,Math.min(16,a));x=x??W/2;y=y??H-10;vx=cap(vx)||4;vy=cap(vy)||-6;let z=50,vz=5,rx=0,ry=0,n=0;
+  const step=()=>{if(!live.isConnected)return;n++;vz-=.6;z+=vz;x+=vx;y+=vy;if(z<0){z=0;vz=-vz*.55;vx*=.84;vy*=.84;if(vz>1.5)tone(150,.05,0,.1,'square')}
+   if(x<0||x>W){vx*=-.85;x=Math.max(0,Math.min(W,x));tone(320,.04)}if(y<0||y>H){vy*=-.85;y=Math.max(0,Math.min(H,y));tone(280,.04)}
+   const speed=Math.hypot(vx,vy),settling=n>40&&speed<1.5&&z<2;
+   if(settling){vx*=.8;vy*=.8;const near=(c,a)=>a+360*Math.round((c-a)/360);rx+=(near(rx,SHOW[v-1][0]-14)-rx)*.2;ry+=(near(ry,SHOW[v-1][1]+14)-ry)*.2}else{rx+=vy*4+6;ry+=vx*4+4}
+   live.style.transform=`translate(${x}px,${y-z}px) scale(${1+z/220})`;live.firstChild.style.transform=`rotateX(${rx}deg) rotateY(${ry}deg)`;shade.style.transform=`translate(${x+z/4}px,${y+32}px) scale(${Math.max(.4,1-z/150)})`;
+   if(n<90||(speed>.4&&n<200))return raf=requestAnimationFrame(step);live.firstChild.style.transform=`rotateX(${SHOW[v-1][0]-14}deg) rotateY(${SHOW[v-1][1]+14}deg)`;busy=false;loose=v;tone(300+v*80,.25);meter();choose()};step()};
+ let trail=[];const at=e=>{const r=board.getBoundingClientRect();return[e.clientX-r.left-33,e.clientY-r.top-33,e.timeStamp]};
+ const move=p=>$('live').style.transform=`translate(${p[0]}px,${p[1]}px) scale(1.2)`;
+ board.onpointerdown=e=>{if(busy||loose||over||dice.length>=4)return;board.setPointerCapture(e.pointerId);trail=[at(e)];board.innerHTML=cube();move(trail[0])};
+ board.onpointermove=e=>{if(!trail.length)return;const p=at(e);trail=[...trail,p].slice(-6);move(p);$('live').firstChild.style.transform=`rotateX(${p[1]*3}deg) rotateY(${p[0]*3}deg)`};
+ board.onpointerup=board.onpointercancel=e=>{if(!trail.length)return;const b=at(e),a=trail[0],dt=Math.max(16,b[2]-a[2])/16;trail=[];fling((b[0]-a[0])/dt,(b[1]-a[1])/dt,b[0],b[1])};
+ ready();meter();choose()};
+/** Pixel drawing helpers for the opening letter. */
+let ctx;const P='#ee6a9f',C='#ffeaac',O='#7e9c47';
+const px=(c,x,y,w,h)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
+const poly=(c,pts)=>{ctx.fillStyle=c;ctx.fill(new Path2D('M'+pts+'Z'))};
+/** Opening animation: drawer opens, envelope rises, flap lifts, the letter slides out and writes itself. */
+const drawLetter=ms=>{const k=(from,len)=>Math.max(0,Math.min(1,(ms-from)/len));
+  const open=k(200,700),rise=k(900,800),flap=k(1800,500),slide=k(2300,900),ink=k(3200,2200),y=Math.round(176-rise*30);
+  px('#6b4a3a',40,196,160,36);px('#2a1a20',48,196,144,Math.round(open*10));px('#8a6248',40,206+Math.round(open*8),160,26);px(C,108,216+Math.round(open*8),24,5);
+  if(!open)return;
+  if(flap>=1)poly(P,`62,${y} 178,${y} 120,${y-42}`);
+  if(slide){const top=Math.round(y+4-slide*104);px('#fff8dc',72,top,96,y+40-top);
+    for(let i=0;i<7;i++){const w=Math.round(76*Math.max(0,Math.min(1,ink*7-i)));if(w)px(O,82,top+12+i*10,i===6?w/2:w,3)}
+    if(ink>=1)[[0,0],[8,0],[0,4],[4,8]].forEach(([a,b],i)=>px(P,142+a,top+76+b,i<2?8:i<3?16:8,4))}
+  px(C,60,y,120,56);poly('#e8cf8a',`60,${y} 120,${y+32} 180,${y} 180,${y+4} 120,${y+38} 60,${y+4}`);
+  if(flap<1){const tip=Math.round(y+32-flap*74);poly(P,`60,${y} 180,${y} 120,${tip}`);if(!flap)px('#c02050',113,y+26,14,12)}};
+// ===== Game flow =====
+const letterText=()=>`“Dear new kid. You don’t remember me. Ten years ago at the funfair I was crying beside the ${S.truth.place} because my ${S.truth.balloon} balloon flew away. You gave me half your ${S.truth.flavour} ice cream and promised to find me under the angsana tree. Ever since then I have been longing for you. I like you. I always have. I leave after the farewell ceremony, so this time, please find me.”`;
+const title=()=>{S=newRun(rnd);screen('Prologue','<canvas class="art" id="art" width="240" height="240" style="object-fit:contain"></canvas>','A desk drawer. Something is inside.',[['Open the drawer',opening]])};
+/** Letter animation, then the letter itself. */
+const opening=()=>{talk('Prologue','<canvas class="art" id="art" width="240" height="240" style="object-fit:contain"></canvas>',['You moved back after ten years. In your new desk: an envelope.',letterText()],tutorial);animate()};
+const animate=()=>{const since=performance.now();const frame=t=>{const c=$('art');if(!c?.getContext)return;ctx=c.getContext('2d');ctx.clearRect(0,0,240,240);drawLetter(t-since);requestAnimationFrame(frame)};requestAnimationFrame(frame)};
+/** Practice round with a spotlight walkthrough. */
+const tutorial=()=>{const art='<div class="box" id="art" style="text-align:center">PRACTICE\nNo one is watching yet.</div>';
+ play({head:'Tutorial',art,zone:[7,10],practice:true,items:{add:1,minus:1},intro:'Land your total between 7 and 10.',done:t=>screen('Tutorial',art,judge(t,[7,10])==='sweet'?'Right in the zone. That is how you win a heart.':`${t} is ${judge(t,[7,10])==='short'?'too little':'too much'}. With a girl, that costs you the memory.`,[['Practise again',tutorial],['Start school',()=>meet(0)]])});
+ coach([['board','HOLD inside the walls, swing, and let go. One die at a time.'],['acts','Then keep it, or reroll it (twice per round).'],['hb','Your total must land in the pink zone. Short is awkward. Over is too much.'],['tray','Kept dice sit here. Ink adds 2, the Eraser takes 2 off. When ready, press Say it.']],0,'Practise')};
+/** Day 0: each girl appears once. */
+const meet=i=>{const ids=Object.keys(MEET);if(i>=ids.length)return morning();const k=ids[i],[scene,line,...opts]=MEET[k];
+ talk('Day 0',bust(k),[scene],()=>screen('Day 0',bust(k),`${GIRLS[k].name}: ${line}`,opts.map(([mine,reply],j)=>[mine,()=>screen('Day 0',bust(k,j?'shy':'happy'),reply,[['Next',()=>meet(i+1)]])])))};
+const face=k=>bust(k).replace('class="art" id="art"','class="mini"').replace('viewBox="0 0 300 270"','viewBox="80 30 140 170"');
+/** Choose a girl from face cards. */
+const morning=()=>{if(S.day>5)return farewell();const open=Object.entries(GIRLS).filter(([k])=>S.visits[k]<4);
+ screen(`Day ${S.day}/5`,'','Who will you look for today? Land in her zone to hear a memory.',open.map(([k,g])=>[`${g.name}\nzone ${zoneOf(S,k).join('–')}`,()=>encounter(k)]));
+ $('acts').className='three';open.forEach(([k,g],i)=>{const card=$('acts').children[i];card.style.whiteSpace='pre-line';card.title=g.trait;card.insertAdjacentHTML('afterbegin',face(k))});
+ $('extra').innerHTML=`<div class="box">${open.map(([,g])=>`${g.name}: ${g.trait}`).join('\n')}</div>`};
+const encounter=k=>{const[scene,win,short,far]=STORY[k][S.visits[k]],head=`Day ${S.day}/5`;
+ play({head,art:bust(k),id:k,zone:zoneOf(S,k),items:S.items,intro:scene,done:t=>{const j=judge(t,zoneOf(S,k)),topic=untold(S,k);S=settle(S,k,t);
+  talk(head,bust(k,{sweet:'shy',short:'calm',over:'sad'}[j]),j==='sweet'?[win,...(topic?[MEMORY[topic](S.memory[k][topic]),'Added to Notes.']:[])]:[j==='short'?short:far],afterSchool)}})};
+const afterSchool=()=>{const list=shuffle(EVENTS.map((_,i)=>i).filter(i=>!S.used.includes(i)),rnd).slice(0,3);
+ screen('After school','<div class="box" id="art" style="text-align:center">The bell rings.</div>','Time for one thing.',list.map(i=>[EVENTS[i][0],()=>{const[,text,gain]=EVENTS[i];S={...S,used:[...S.used,i],coins:S.coins+(gain.coins||0),items:{...S.items,...Object.fromEntries(['add','double','minus','half'].map(k=>[k,S.items[k]+(gain[k]||0)]))}};
+  talk('After school','<div class="box" id="art"></div>',[text],()=>S.day===2||S.day===4?shop():next())}]))};
+const shop=()=>{screen('Co-op','<div class="box" id="art" style="text-align:center">SCHOOL CO-OP</div>','What do you need?',[['Leave',next],...Object.entries(SHOP).map(([k,[n,d,c]])=>[`RM${c} ${n}: ${d}`,()=>{const old=S;S=buy(S,k);shop();if(k==='gossip'){const g=Object.keys(GIRLS).find(x=>S.heard[x].length>old.heard[x].length);if(g)say(`About ${GIRLS[g].name}: ${MEMORY[S.heard[g].at(-1)](S.memory[g][S.heard[g].at(-1)])}`)}}])]);
+ Object.values(SHOP).forEach(([,,c],i)=>$('acts').children[i+1].disabled=S.coins<c)};
+const next=()=>{S={...S,day:S.day+1};morning()};
+const farewell=()=>screen('Farewell','<div class="box" id="art" style="text-align:center">Angsana leaves are falling.</div>','Who wrote the letter? Check Notes first.',Object.entries(GIRLS).map(([k,g])=>[g.name,()=>confess(k)]));
+const confess=k=>{const end=()=>finish(k);if(!S.heard[k].length)return end();screen('Farewell',bust(k,'shy'),`${GIRLS[k].name} waits under the tree. What do you remind her of?`,S.heard[k].map(t=>[`${LABEL[t]}: ${S.memory[k][t]}`,()=>talk('Farewell',bust(k,'shy'),[S.memory[k][t]===S.truth[t]?'Her breath catches. “You remembered.”':'“I did say that.” She glances at the tree.'],end)]))};
+const finish=k=>{const e=ending(S,k),T={best:'She holds up an old ice cream stick. “You found me.” This time, neither of you gets lost. BEST ENDING.',found:'She holds up an old ice cream stick. “It was me. Stay a while and get to know me.” She gives you her address.',other:'She didn’t write it. “But I’m glad you came for me.”',wrong:'“What letter?” Across the field, someone walks away holding an old ice cream stick.'};
+ screen('Ending',bust(k,e==='wrong'?'sad':'happy'),`${T[e]}\nThe writer was ${GIRLS[S.writer].name}.`,[['Play again',title]])};
+title();
+</script></body></html>
