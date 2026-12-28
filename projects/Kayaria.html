@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kayaria</title>
+<meta name="claude:search" content="A pixel art dice town game for phones against two computer mayors. Flick a die, watch coins fly between the bank and towns, buy buildings from a shop and be first to own three golden landmarks.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap');
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:#171332;color:#fff4d6;font:500 14px/1.15 'Pixelify Sans',monospace;display:flex;justify-content:center}
+#app{width:min(100%,460px);height:100%;display:flex;flex-direction:column;gap:6px;padding:6px}
+img{image-rendering:pixelated}
+button{font:700 16px 'Pixelify Sans',monospace;color:#171332;background:#ffd35c;border:0;border-radius:4px;box-shadow:0 4px 0 #a8660f;padding:8px;cursor:pointer}
+button:disabled{filter:grayscale(1);opacity:.5}
+.rivals{display:flex;gap:6px}
+.town{flex:1;background:#2b2660;border:3px solid #4b449a;border-radius:6px;padding:4px;min-width:0}
+.town.on{border-color:#7df9ff;box-shadow:0 0 14px #7df9ff}
+.head{display:flex;justify-content:space-between;font-size:16px}
+.head b{color:#ffd35c;font-size:20px}
+.marks{display:flex;gap:4px;margin:3px 0}
+.mk{flex:1;height:38px;display:flex;align-items:center;justify-content:center;border:2px dashed #b8902f;border-radius:4px;color:#b8902f;font-size:20px}
+.mk.got{border:2px solid #fff3a0;background:linear-gradient(110deg,#e89b16 30%,#fff7b0 45%,#e89b16 60%) 0/300% 100%;animation:shine 1.8s linear infinite;box-shadow:0 0 14px #ffd35c}
+.mk img{width:32px}
+@keyframes shine{to{background-position:-300% 0}}
+.blds{display:flex;flex-wrap:wrap;gap:3px;min-height:48px}
+.bd{position:relative;background:#171332;border-bottom:4px solid;border-radius:4px;padding:2px;text-align:center;min-width:36px}
+.bd img{width:30px;height:30px;display:block;margin:auto}
+.bd em{position:absolute;right:0;top:0;font-style:normal;font-size:12px;background:#000a}
+.die{width:14px;height:14px;vertical-align:middle;margin:0 1px}
+.hit{animation:hop .5s 2;box-shadow:0 0 18px 4px #fff7a0;background:#6b5a1d}
+@keyframes hop{50%{transform:translateY(-10px) scale(1.2)}}
+.blue{border-color:#4cc9f0}.green{border-color:#80ed99}.red{border-color:#ff5c6c}.purple{border-color:#c77dff}
+#mid{flex:1;min-height:110px;display:flex;align-items:center;gap:8px}
+#bank{text-align:center;color:#ffd35c}
+#bank img{width:56px;display:block}
+#say{flex:1;text-align:center;font-size:17px}
+#roll{width:64px;height:64px}
+#bar{display:flex;gap:8px;min-height:72px;align-items:center}
+#bar button{flex:1;height:52px}
+#hand{flex:1;height:70px;background:#1f7a5c;border:4px solid #a0673f;border-radius:6px;display:flex;align-items:center;justify-content:center;gap:10px;touch-action:none;cursor:grab}
+#hand svg{width:46px;height:46px;position:relative;z-index:5}
+.sheet{position:fixed;inset:auto 0 0 0;margin:auto;max-width:460px;max-height:82%;overflow:auto;z-index:10;background:#2b2660;border-top:4px solid #ffd35c;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px))}
+.item{display:flex;gap:8px;align-items:center;background:#171332;border-left:6px solid;border-radius:4px;padding:6px;margin:6px 0}
+.item img{width:40px}
+.item p{flex:1}
+.item.gold{background:#5a4210;border-color:#fff3a0;box-shadow:0 0 10px #ffd35c}
+#spot{position:fixed;z-index:20;pointer-events:none;border:3px solid #7df9ff;border-radius:6px;box-shadow:0 0 16px #7df9ff,0 0 0 999vmax #0008}
+#tip{position:fixed;z-index:21;left:0;right:0;margin:auto;width:min(94%,360px);background:#fff4d6;color:#171332;border-radius:6px;padding:10px;font-size:16px}
+#tip div{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+#fx{position:fixed;inset:0;z-index:30;pointer-events:none}
+:root{--edge:#b08c94}
+body{background:#05030a}
+#app{overflow:auto;image-rendering:pixelated}
+.town,.sheet,#tip{border:4px solid var(--edge);border-radius:8px;box-shadow:inset 0 0 0 3px #000}
+.town{background:#120e1e;padding:7px}.town.on{border-color:#4cc9f0}
+.bd{background:#24203a;border:3px solid;border-radius:5px;box-shadow:inset 0 -4px 0 #0006}
+.earn{display:flex;justify-content:center;align-items:center;gap:2px;font-size:13px;color:#ffd35c;font-weight:700;white-space:nowrap}
+.earn img{width:13px!important;height:13px!important;margin:0!important}
+.face{width:38px;height:38px;border:2px solid var(--edge);border-radius:4px;background:#3a1b86;flex:none}
+.head{gap:5px;align-items:center}.head span{flex:1;overflow:hidden}
+#mid{flex:1 0 180px;min-height:180px;align-items:stretch;gap:5px}
+#bank{display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:58px}
+#board{flex:1;position:relative;overflow:hidden;touch-action:none;cursor:grab;border:12px solid #4a12a0;border-radius:14px;box-shadow:0 0 0 3px #1a0a30,inset 0 6px 0 #0006;background:conic-gradient(#8a86d8 25%,#b59398 0 50%,#59b4ee 0 75%,#b59398 0) 0 0/68px 68px}
+#say{min-height:42px}
+.d3{position:absolute;left:0;top:0;width:46px;height:46px;perspective:300px;pointer-events:none}
+.cube{width:100%;height:100%;position:relative;transform-style:preserve-3d;transform:rotateX(-14deg) rotateY(14deg)}
+.cube svg{position:absolute;inset:0;width:46px;height:46px;border:3px solid #1a0a30;backface-visibility:hidden;background:#fff4d6}
+#shadow{position:absolute;left:0;top:0;width:46px;height:18px;border-radius:50%;background:#1a0a3099}
+.bd{min-width:44px}.bd.blue,.item.blue{border-color:#4cc9f0}.bd.green,.item.green{border-color:#80ed99}.bd.red,.item.red{border-color:#ff5c6c}.bd.purple,.item.purple{border-color:#c77dff}
+.tag{display:block;font:700 11px 'Pixelify Sans',monospace;color:#171332;border-radius:2px;padding:0 3px}.tag.blue{background:#4cc9f0}.tag.green{background:#80ed99}.tag.red{background:#ff5c6c}.tag.purple{background:#c77dff}
+#menu{position:fixed;inset:0;z-index:25;background:#05030a;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:24px;max-width:460px;margin:auto;text-align:center;overflow:auto}
+#menu h1{font-size:44px;color:#ffd35c;text-shadow:0 4px 0 #a8660f,0 0 20px #ffd35c}
+#menu input{font:700 20px 'Pixelify Sans',monospace;padding:10px;border:4px solid #b08c94;border-radius:6px;background:#120e1e;color:#fff4d6;text-align:center;width:100%;min-width:0}
+#menu .rowx{display:flex;gap:8px}
+#top{display:flex;gap:6px;align-items:center;flex:none}#top button{padding:4px 10px;height:34px;width:auto}#top b{flex:1;text-align:center;color:#ffd35c;font-size:18px}
+#bar{min-height:58px}
+#town{width:100%;flex:none;image-rendering:pixelated;border:4px solid #b08c94;border-radius:8px}
+#menu{justify-content:safe center;padding:16px;gap:10px}
+</style>
+</head>
+<body>
+<main id="app">
+<div id="top"><button id="home">◀ Menu</button><b>Kayaria</b></div>
+<div class="rivals"><div class="town" id="t1"></div><div class="town" id="t2"></div></div>
+<div id="mid"><div id="bank"></div><div id="board"></div></div>
+<div id="say" aria-live="polite"></div>
+<div class="town" id="t0" style="flex:none"></div>
+<div id="bar"></div>
+</main>
+<canvas id="fx"></canvas>
+<script>
+const $=id=>document.getElementById(id);
+const PAL={k:'#1a1430',w:'#fff4d6',r:'#ff5c6c',g:'#80ed99',d:'#2f9e5f',y:'#ffd35c',o:'#e8862e',b:'#4cc9f0',n:'#8a5a34',p:'#c77dff',s:'#9aa3c0'};
+function px(rows){const c=document.createElement('canvas');c.width=c.height=10;const q=c.getContext('2d'),a=rows.split('/');q.fillStyle='#1a0a30';a.forEach((r,y)=>[...r].forEach((ch,x)=>{if(PAL[ch])q.fillRect(x,y+1,3,1),q.fillRect(x+1,y,1,3)}));rows.split('/').forEach((r,y)=>[...r].forEach((ch,x)=>{if(PAL[ch]){q.fillStyle=PAL[ch];q.fillRect(x+1,y+1,1,1)}}));return `<img alt="" src="${c.toDataURL()}">`}
+// name, die faces, price, colour, coins, sprite
+const B={
+padi:['Paddy',[1],2,'blue',1,px('.y..y..y/yyy.yyyy/.y.y.y../.d.d.d.d/dddddddd/bbbbbbbb/nnnnnnnn/nnnnnnnn')],
+kedai:['Kedai',[2,3],2,'green',2,px('......../.bbbbbb./bwbwbwbw/.wwwwww./.wnnwbw./.wnnwbw./.wnnwww./ssssssss')],
+warung:['Warung',[3],3,'red',2,px('...rr.../.rrwwrr./rrwwwwrr/...n..../...n..o./nnnnnnnn/.n....n./.n....n.')],
+durian:['Durian',[4],4,'blue',2,px('..dddd../.dgddgd./ddyddddd/dddddydd/.dddddd./...nn.../...nn.../..nnnn..')],
+mamak:['Mamak',[5],5,'red',3,px('.oooooo./oooooooo/w.w..w.w/.n....n./.nyrryn./nnnnnnnn/.n....n./.n....n.')],
+pasar:['Market',[5],5,'green',4,px('gggggggg/gwgwgwgw/.n....n./.nry.on./.nyroyn./nnnnnnnn/nwwwwwwn/nnnnnnnn')],
+timah:['Tin mine',[6],6,'blue',4,px('...ss.../..ssss../.sswsss./ssskksss/sskkkkss/sskkkkys/sskkkyys/nnnnnnnn')],
+takraw:['Stadium',[6],7,'purple',2,px('p......p/pp....pp/.pppppp./pwwwwwwp/pwddddwp/pwddddwp/pppppppp/.pp..pp.')]};
+// golden landmarks: name, sprite, what it does for its owner
+const L={
+wheel:['Funfair',px('..yyyy../.yr..by./yr.yy.by/y.y..y.y/y.y..y.y/yb.yy.ry/.yb..ry./..nnnn..'),'Roll a 6: take another turn'],
+lamp:['Night market',px('...nn.../..rrrr../.ryrryr./.ryrryr./.ryrryr./..rrrr../...yy.../...y....'),'Your red shops take +1'],
+mall:['Mega mall',px('..bbbb../.bwbbwb./bbbbbbbb/bwbwbwbb/bbbbbbbb/bwbwbwbb/bbbkkbbb/sssssss.'),'Your green shops pay +1'],
+tower:['Sky tower',px('...y..../...w..../..bbb.../..bwb.../...w..../...w..../..www.../.wwwww..'),'Your blue farms pay +1']};
+const COIN=px('..yyyy../.yooooy./yoywwoyy/yoyooyoy/yoyooyoy/yoyyyyoy/.yooooy./..yyyy..'),BANK=px('...yy.../.yyyyyy./yyyyyyyy/.w.ww.w./.w.ww.w./.w.ww.w./wwwwwwww/ssssssss');
+const die=(n,c='die')=>`<svg class="${c}" viewBox="0 0 9 9" role="img" aria-label="${n}" shape-rendering="crispEdges"><rect width="9" height="9" fill="#fff4d6"/>${[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]][n-1].map(i=>`<rect x="${1+i%3*3}" y="${1+(i/3|0)*3}" width="1.6" height="1.6" fill="#1a1430"/>`).join('')}</svg>`;
+const mark=k=>k?`<div class="mk got" title="${L[k][0]}">${L[k][1]}</div>`:'<div class="mk">★</div>';
+let names=['You','Aina','Ben'],me=0,bots=[false,true,true],ws=null,inbox=[],wake=null;
+const view=i=>(i-me+3)%3;
+let P,gen=0,allow=null,waiting=null,turn=0;
+const wait=ms=>new Promise((ok,no)=>{const g=gen;setTimeout(()=>g==gen?ok():no('stop'),ms)});
+const say=t=>$('say').innerHTML=t;
+const reset=()=>{P=names.map(n=>({n,c:5,e:{padi:1,kedai:1},l:[]}))};
+function town(i){const p=P[i],t=$('t'+view(i));t.className='town'+(i==turn?' on':'');
+ t.innerHTML=`<div class="head">${face(i)}<span>${p.n}</span><b>${COIN.replace('<img','<img width="16"')} ${p.c}</b></div><div class="marks">${[0,1,2].map(j=>mark(p.l[j])).join('')}</div><div class="blds">${Object.keys(p.e).map(k=>`<div class="bd ${B[k][3]}" data-b="${i}${k}">${tag(k)}${B[k][5]}${B[k][1].map(n=>die(n)).join('')}${earn(i,k)}${p.e[k]>1?`<em>×${p.e[k]}</em>`:''}</div>`).join('')}</div>`}
+let mood=[0,0,0];
+// pixel portraits: 0 calm, 1 happy, -1 sad
+function face(i){const m=mood[i],c=document.createElement('canvas');c.width=c.height=16;const q=c.getContext('2d'),f=(col,x,y,w=1,h=1)=>{q.fillStyle=col;q.fillRect(x,y,w,h)},hair=['#ee4f86','#9a5ae0','#3aa6e8'][i],ink='#1a0a30';
+ f(ink,2,1,12,14);f(hair,3,2,10,12);f(['#ffd9b8','#e8b088','#c98d62'][i],4,5,8,8);f(hair,4,5,i==1?1:4,2);if(!i)f(hair,7,0,3,2);
+ if(m>0){[5,9].forEach(x=>{f(ink,x,8,2);f(ink,x-1,9);f(ink,x+2,9)});f(ink,6,10,4,2);f('#ff5c6c',7,11,2);f('#ff8fa0',4,10);f('#ff8fa0',11,10)}
+ else{f(ink,5,8,2,2);f(ink,9,8,2,2);if(m<0){f(ink,7,11,2);f(ink,6,12);f(ink,9,12);f('#59d0ff',5,10,1,3)}else f(ink,7,11,2)}
+ return `<img class="face" alt="${m>0?'happy':m<0?'sad':'calm'}" src="${c.toDataURL()}">`}
+function earn(i,k){const col=B[k][3],v=(B[k][4]+(P[i].l.includes({red:'lamp',green:'mall',blue:'tower'}[col])?1:0))*P[i].e[k];return `<span class="earn">${COIN}${col=='red'?'take ':'+'}${v}${col=='purple'?' ea':''}</span>`}
+const tag=k=>`<span class="tag ${B[k][3]}">${{blue:'ANY',green:'OWN',red:'RIVAL',purple:'STEAL'}[B[k][3]]}</span>`;
+const draw=()=>[0,1,2].forEach(town);
+// particles with additive glow
+const cv=$('fx'),q=cv.getContext('2d');let parts=[];
+const fit=()=>{cv.width=innerWidth;cv.height=innerHeight};fit();onresize=fit;
+const glow=document.createElement('canvas');glow.width=glow.height=32;{const g=glow.getContext('2d'),r=g.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,'#ffe98acc');r.addColorStop(1,'#ffb30000');g.fillStyle=r;g.fillRect(0,0,32,32)}
+function burst(x,y,n=14){if(n==5)sfx('hit');for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*5,vy:(Math.random()-.7)*5,t:1,s:2+Math.random()*3|0,c:['#fff7a0','#7df9ff','#ff9de2'][i%3]})}
+const mid=el=>{const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
+function frame(){q.clearRect(0,0,cv.width,cv.height);
+ parts=parts.filter(p=>{let x,y;
+  if(p.to){p.u+=.022;if(p.u<0)return true;const u=Math.min(1,p.u);x=p.from[0]+(p.to[0]-p.from[0])*u;y=p.from[1]+(p.to[1]-p.from[1])*u-Math.sin(u*Math.PI)*p.h;if(u==1){burst(x,y,6);return false}}
+  else{x=p.x+=p.vx;y=p.y+=p.vy;p.vy+=.12;p.t-=.025;if(p.t<0)return false}
+  q.globalCompositeOperation='lighter';q.globalAlpha=p.to?1:p.t;const s=p.to?14:p.s;q.drawImage(glow,x-s*2,y-s*2,s*4,s*4);
+  q.globalCompositeOperation='source-over';q.fillStyle=p.to?'#ffd35c':p.c;q.fillRect(x-s/2,y-s/2,s,s);if(p.to){q.fillStyle='#fff7c0';q.fillRect(x-3,y-4,4,8)}return true});
+ if(Math.random()<.15)document.querySelectorAll('.mk.got').forEach(e=>{const r=e.getBoundingClientRect();parts.push({x:r.left+Math.random()*r.width,y:r.top+Math.random()*r.height,vx:0,vy:-.6,t:.6,s:3,c:'#fff'})});
+ requestAnimationFrame(frame)}frame();
+// move n coins between 'bank' and a town, visibly
+async function pay(from,to,n,why){const el=i=>i=='bank'?$('bank'):$('t'+view(i)).querySelector('.head b');
+ if(from!='bank')n=Math.min(n,P[from].c);
+ const who=i=>i=='bank'?'Bank':names[i];
+ say(`${why}<br><b style="color:#ffd35c">${who(from)} ➜ ${who(to)}: ${n}</b>`);
+ if(n){for(let i=0;i<Math.min(n,10);i++)parts.push({to:mid(el(to)),from:mid(el(from)),u:-i*.12,h:40+Math.random()*50});
+  if(from!='bank'){P[from].c-=n;mood[from]=-1;town(from);sfx('lose')}
+  await wait(900+Math.min(n,10)*90);if(to!='bank'){P[to].c+=n;mood[to]=1;town(to);sfx('coin')}}
+ await wait(500)}
+async function resolve(a,n){
+ const list=(i,col)=>Object.keys(P[i].e).filter(k=>B[k][3]==col&&B[k][1].includes(n));
+ let any=false;
+ for(const [col,who] of [['red',[1,2].map(s=>(a+3-s)%3)],['blue',[0,1,2]],['green',[a]],['purple',[a]]])for(const i of who)for(const k of list(i,col)){
+  any=true;const tile=()=>document.querySelector(`[data-b="${i}${k}"]`);tile().classList.add('hit');burst(...mid(tile()));
+  const bonus={red:'lamp',green:'mall',blue:'tower'}[col],v=(B[k][4]+(P[i].l.includes(bonus)?1:0))*P[i].e[k],why=`${i!=me?names[i]+'’s':'Your'} ${B[k][0]} ${die(n)}`;
+  if(col=='red')await pay(a,i,v,why);
+  else if(col=='purple')for(const o of [0,1,2].filter(o=>o!=i))await pay(o,i,v,why);
+  else await pay('bank',i,v,why);
+  tile()?.classList.remove('hit')}
+ if(!any){say(`${die(n,'die')} Nobody has a ${n}.`);await wait(900)}}
+const SIDES=['','rotateY(90deg)','rotateX(90deg)','rotateX(-90deg)','rotateY(-90deg)','rotateY(180deg)'],SHOW=[[0,0],[0,-90],[-90,0],[90,0],[0,90],[0,180]];
+const cube=()=>'<div id="shadow"></div><div class="d3" id="live"><div class="cube">'+SIDES.map((r,f)=>die(f+1,'').replace('<svg','<svg style="transform:'+r+' translateZ(23px)"')).join('')+'</div></div>';
+async function throwDie(i,forced,t){const board=$('board');board.innerHTML=cube();const live=$('live'),shade=$('shadow'),W=board.clientWidth-46,H=board.clientHeight-46,v=forced||1+(Math.random()*6|0),cap=a=>Math.max(-16,Math.min(16,a)),g=gen;
+ let [vx,vy,x,y]=t||[Math.random()*18-9,-10,W/2,H];vx=cap(vx)||5;vy=cap(vy)||-7;let z=60,vz=6,rx=0,ry=0;
+ for(let n=0;n<200;n++){vz-=.6;z+=vz;x+=vx;y+=vy;if(z<0){z=0;vz*=-.55;vx*=.86;vy*=.86}
+  if(x<0||x>W){vx*=-.85;x=Math.max(0,Math.min(W,x));burst(...mid(live),5)}if(y<0||y>H){vy*=-.85;y=Math.max(0,Math.min(H,y));burst(...mid(live),5)}
+  const speed=Math.hypot(vx,vy);
+  if(n>40&&speed<1.5&&z<2){vx*=.8;vy*=.8;const near=(c,a)=>a+360*Math.round((c-a)/360);rx+=(near(rx,SHOW[v-1][0]-14)-rx)*.2;ry+=(near(ry,SHOW[v-1][1]+14)-ry)*.2}else{rx+=vy*4+6;ry+=vx*4+4}
+  live.style.transform=`translate(${x}px,${y-z}px) scale(${1+z/220})`;live.firstChild.style.transform=`rotateX(${rx}deg) rotateY(${ry}deg)`;shade.style.transform=`translate(${x+z/4}px,${y+32}px) scale(${Math.max(.4,1-z/150)})`;
+  if(n>90&&speed<.4)break;await new Promise(requestAnimationFrame);if(g!=gen)throw'stop'}
+ live.firstChild.style.transform=`rotateX(${SHOW[v-1][0]-14}deg) rotateY(${SHOW[v-1][1]+14}deg)`;burst(...mid(live),30);say(`${i!=me?names[i]+' rolls':'You rolled'} <b>${v}</b>`);await wait(800);return v}
+const input=()=>new Promise(ok=>waiting=ok);
+const answer=v=>{const w=waiting;waiting=null;w&&w(v)};
+const hand=()=>$('bar').innerHTML='<button id="auto">Throw for me</button>';
+const buttons=()=>$('bar').innerHTML='<button id="shop">Open shop</button><button id="end">End turn</button>';
+const price=(k,p)=>B[k]?B[k][2]:[10,14,18][p.l.length];
+const about=k=>{const[,,,c,v]=B[k];return{blue:`Anyone rolls it: bank pays you ${v}`,green:`Only your roll: bank pays you ${v}`,red:`A rival rolls it: they pay you ${v}`,purple:`Your roll: each rival pays you ${v}`}[c]};
+function closeSheet(){$('sheet')?.remove()}
+function sheet(html){closeSheet();const d=document.createElement('div');d.className='sheet';d.id='sheet';d.innerHTML=html;document.body.append(d)}
+function shop(){const p=P[me],item=(k,cls,img,name,text)=>`<div class="item ${cls}">${img}<p><b>${name}</b><br>${text}</p><button data-buy="${k}" ${p.c<price(k,p)||(k=='takraw'&&p.e[k])?'disabled':''}>${price(k,p)}●</button></div>`;
+ sheet(`<div class="head">Shop (you have ${p.c}●)<button data-x>Close</button></div><h3 style="color:#ffd35c">★ Landmarks: own 3 to win</h3>${Object.keys(L).filter(k=>!p.l.includes(k)).map(k=>item(k,'gold',L[k][1],L[k][0],L[k][2])).join('')}<h3>Buildings</h3>${Object.keys(B).map(k=>item(k,B[k][3],B[k][5],B[k][0]+' '+tag(k)+' '+B[k][1].map(n=>die(n)).join(''),about(k))).join('')}`)}
+function buy(i,k){const p=P[i];sfx('buy');const cost=price(k,p);for(let j=0;j<Math.min(cost,10);j++)parts.push({from:mid($('t'+view(i)).querySelector('.head b')),to:mid($('bank')),u:-j*.1,h:60});p.c-=cost;if(L[k])mood[i]=1;if(B[k])p.e[k]=(p.e[k]||0)+1;else p.l.push(k);town(i);burst(...mid($('t'+view(i))),B[k]?20:120);say(`${i!=me?names[i]+' builds':'You built'} <b>${(B[k]||L[k])[0]}</b>`)}
+const send=m=>ws&&ws.readyState==1&&ws.send(JSON.stringify(m));
+async function nextMsg(){const g=gen;while(!inbox.length){await new Promise(r=>wake=r);if(g!=gen)throw'stop'}return inbox.shift()}
+const host=()=>bots.indexOf(false);
+function botChoice(p,r){const can=k=>p.c>=price(k,p),land=Object.keys(L).filter(k=>!p.l.includes(k)&&can(k)),b=Object.keys(B).filter(k=>can(k)&&!(k=='takraw'&&p.e[k]));return land[0]||(b.length&&r<(p.c>8?.4:.8)?b[r*997%b.length|0]:'end')}
+const legal=(p,k)=>k=='end'||((B[k]||L[k]&&!p.l.includes(k))&&p.c>=price(k,p)&&!(k=='takraw'&&p.e[k]));
+// one decision: a roll, or what to build. Online, the server orders them for everyone
+async function decide(kind){const p=P[turn],mine=turn==me&&!bots[turn];
+ let local;if(mine){if(kind=='roll'){hand();local=await input()}else{buttons();local=await input()}}
+ else $('bar').innerHTML='<button disabled>Watch the coins…</button>';
+ if(!ws){if(mine)return{a:local,t:local};if(kind=='roll'){await wait(1100);return{}}return{a:botChoice(p,Math.random())}}
+ if(mine)send(kind=='roll'?{a:'roll'}:{a:local});
+ for(;;){if(bots[turn]&&host()==me)send({a:kind=='roll'?'roll':'?'});
+  const m=await nextMsg();
+  if(m.t=='left'){bots[m.seat]=true;say(names[m.seat]+' left. A computer takes over.');continue}
+  if(m.seat!=(bots[turn]?host():turn))continue;
+  if(kind=='roll'){if(m.a=='roll')return{d:m.d,t:mine?local:null}}
+  else if(m.a!='roll'){const a=bots[turn]?botChoice(p,m.r):m.a;if(legal(p,a))return{a}}}}
+async function game(){reset();turn=0;mood=[0,0,0];draw();closeSheet();
+ for(;;){const mine=turn==me,p=P[turn];mood=[0,0,0];draw();say(mine?'<b>Your turn!</b><br>Hold the board, swing, let go.':`<b>${p.n}’s turn</b>`);
+  const r=await decide('roll');$('bar').innerHTML='';
+  const n=await throwDie(turn,r.d,r.t);await resolve(turn,n);
+  if(!p.c)await pay('bank',turn,1,'Empty pockets');
+  if(mine)say('Build one thing, or end your turn.');
+  const {a}=await decide('build');if(a!='end')buy(turn,a);else if(!mine)say(p.n+' saves coins.');
+  await wait(1400);
+  if(p.l.length>=3){mood=mood.map((m,j)=>j==turn?1:-1);draw();say(`🏆 <b>${mine?'You win':p.n+' wins'}!</b>`);sfx('win');for(let i=0;i<6;i++){burst(Math.random()*innerWidth,Math.random()*innerHeight/2,60);await wait(250)}$('bar').innerHTML='<button id="again">Main menu</button>';sheet(`<div class="head">🏆 ${mine?'You win':p.n+' wins'}!</div><div style="display:flex;gap:8px;margin-top:10px"><button id="again">Main menu</button><button data-x>See the town</button></div>`);return}
+  if(!(n==6&&p.l.includes('wheel')))turn=(turn+1)%3}}
+// chiptune sound, made in the browser so there are no files to load
+let ac,muted=false,beat=0;try{muted=localStorage.getItem('pdm')=='1'}catch(e){}
+function tone(f,d=.1,type='square',vol=.05,at=0){if(!ac||muted)return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
+const SFX={coin:[988,1319],hit:[150],buy:[523,659,784],win:[523,659,784,1047,784,1047],click:[440],lose:[330,247]};
+const sfx=n=>SFX[n].forEach((f,i)=>tone(f,n=='win'?.25:.09,'square',.05,i*.09));
+const TUNE=[262,330,392,440,392,330,294,330,220,262,330,392,330,294,262,196];
+function wake_audio(){if(ac){ac.resume();return}const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=new C();setInterval(()=>{if(document.hidden)return;tone(TUNE[beat%16],.22,'triangle',.04);if(!(beat%4))tone(TUNE[beat%16]/4,.5,'triangle',.07);beat++},260)}
+addEventListener('pointerdown',wake_audio,true);
+// main menu and online rooms
+let myName='';try{localStorage.removeItem('pdn')}catch(e){}
+const clean=t=>String(t).replace(/[<>&"']/g,'').trim().slice(0,12);
+function leave(){gen++;hide();closeSheet();allow=null;waiting=null;const w=ws;ws=null;inbox=[];w&&w.close()}
+function menu(note=''){leave();let m=$('menu');if(!m){m=document.createElement('div');m.id='menu';document.body.append(m)}
+ m.innerHTML=`<h1>Kayaria</h1><canvas id="town" width="160" height="96" role="img" aria-label="A quiet town at dusk"></canvas><input id="name" name="guest-nickname" autocomplete="off" maxlength="12" placeholder="Your guest name" value="${myName}" aria-label="Guest name"><button data-m="solo">Play vs computers</button><button data-m="quick">Play with random people</button><button data-m="make">Make a private room</button><div class="rowx"><input id="code" maxlength="4" placeholder="CODE" aria-label="Room code"><button data-m="join">Join</button></div><button data-m="learn">Tutorial</button><p>${note}</p>`;scene($('town'))}
+// cosy dusk town behind the menu
+function scene(c){const q=c.getContext('2d'),f=(col,x,y,w=1,h=1)=>{q.fillStyle=col;q.fillRect(x|0,y|0,w,h)},dot=(col,x,y,r)=>{for(let j=-r;j<=r;j++){const w=Math.sqrt(r*r-j*j)|0;f(col,x-w,y+j,w*2+1)}};
+ const loop=ms=>{if(!c.isConnected)return;const t=ms/1000;
+  ['#1b1446','#2c1c5e','#4a2a78','#80408a','#c45c80','#f08a70','#ffb877'].forEach((col,i)=>f(col,0,i*11,160,11));
+  for(let i=0;i<30;i++)if(Math.sin(t*2+i*7)>-.5)f('#fff4d6',i*53%160,i*29%34);
+  dot('#ffeaa0',132,15,8);dot('#1b1446',128,13,7);
+  [[0,16,3],[70,27,5],[120,37,2]].forEach(([x,y,v])=>{const X=(x+t*v)%200-30;f('#c98ab8',X,y,22,4);f('#c98ab8',X+5,y-3,11,3)});
+  for(let x=0;x<160;x++){const h=12+Math.sin(x/19)*6+Math.sin(x/7)*2;f('#3a2160',x,74-h,1,h+4)}
+  f('#e9e0f0',62,52,24,26);dot('#4cc9f0',74,52,9);f('#ffd35c',74,39,1,5);f('#e9e0f0',90,40,5,38);f('#4cc9f0',89,37,7,4);f('#2a1a50',71,66,7,12);
+  [[4,50,26,'#d9576b'],[32,58,22,'#2f9e8f'],[100,54,24,'#e08a3e'],[126,46,28,'#6a6fd0']].forEach(([x,y,w,col],i)=>{f(col,x,y,w,78-y);f('#1a0a30',x-2,y-3,w+4,3);
+   for(let a=x+3;a<x+w-4;a+=7)for(let b=y+4;b<67;b+=8)f((a*7+b+(t/3|0)*(i+1))%5?'#ffe58a':'#3a2a60',a,b,4,4);
+   for(let a=0;a<w;a+=4)f(a%8?'#fff4d6':'#ff5c6c',x+a,69,4,3);f('#1a0a30',x+w/2-3,72,6,6)});
+  for(let i=0;i<4;i++){const u=(t*.35+i/4)%1;q.globalAlpha=1-u;dot('#d8d0e8',38+Math.sin(u*6)*3,55-u*20,1+u*3|0)}q.globalAlpha=1;
+  [[58,1],[97,2],[157,3]].forEach(([x,i])=>{const w=Math.round(Math.sin(t*1.3+i)*1.5);for(let y=0;y<22;y++)f('#6b3f2a',x+w*y/22,77-y,2,1);[[-8,2],[-6,-2],[-2,-4],[2,-2],[4,2]].forEach(([a,b])=>f('#2f9e5f',x+w+a,56+b,6,2))});
+  [18,48,92,118].forEach((x,i)=>{q.globalAlpha=.2+.08*Math.sin(t*3+i);dot('#ffd35c',x,68,5);q.globalAlpha=1;f('#1a0a30',x,68,1,10);dot('#ffe58a',x,68,1)});
+  f('#2b2244',0,78,160,18);for(let x=0;x<160;x+=14)f('#b08c94',x,87,7,1);
+  const X=(t*18)%200-20;f('#ff5c6c',X,83,11,4);f('#ffd9b8',X+4,76,3,3);f('#4cc9f0',X+3,79,4,4);f('#05030a',X,87,3,3);f('#05030a',X+8,87,3,3);q.globalAlpha=.3;f('#ffe58a',X+11,83,10,3);q.globalAlpha=1;
+  requestAnimationFrame(loop)};loop(0)}
+function offline(){names=['You','Aina','Ben'];me=0;bots=[false,true,true]}
+function connect(mode,code){if(!/^https?:$/.test(location.protocol))return menu('Online play needs the deployed site.');
+ const w=new WebSocket(`${location.protocol=='https:'?'wss':'ws'}://${location.host}/ws?mode=${mode}&code=${code}&name=${encodeURIComponent(myName||'Guest')}`);let open=false;ws=w;
+ $('menu').innerHTML='<h1>Connecting…</h1><button data-m="back">Cancel</button>';
+ w.onopen=()=>open=true;
+ w.onclose=()=>{if(ws==w)menu(open?'Disconnected.':'Online play works once this is deployed on your Cloudflare domain.')};
+ w.onmessage=e=>{const m=JSON.parse(e.data);
+  if(m.t=='error')return menu(m.msg);
+  if(m.t=='lobby'){$('menu').innerHTML=`<h1>${m.code||'Finding players'}</h1><p>${m.code?'Share this code with friends.':'The game starts with 3 people, or 2 after a short wait.'}</p>${m.names.map(n=>`<p>👤 ${clean(n)}</p>`).join('')}${m.code&&m.host?'<button data-m="start">Start (computers fill empty seats)</button>':''}<button data-m="back">Leave</button>`;return}
+  if(m.t=='start'){me=m.seat;bots=m.bots;names=m.names.map((n,i)=>i==me?'You':clean(n));inbox=[];$('menu').remove();run(game);return}
+  inbox.push(m);wake&&wake()}}
+// tutorial: a rigged practice round
+const hide=()=>{$('spot')?.remove();$('tip')?.remove()};
+function tip(sel,text,tap){hide();const el=sel&&document.querySelector(sel);el?.scrollIntoView({block:'center'});const r=el?.getBoundingClientRect();allow=tap?sel:null;
+ const t=document.createElement('div');t.id='tip';t.innerHTML=`${text}<div><button id="skip">Skip</button>${tap?'<b>👆 Your turn</b>':'<button id="next">Next</button>'}</div>`;
+ if(!r)t.style.top='30%';else{const s=document.createElement('div');s.id='spot';s.style.cssText=`left:${r.left-3}px;top:${r.top-3}px;width:${r.width+6}px;height:${r.height+6}px`;document.body.append(s);if(r.top>innerHeight/2)t.style.bottom=innerHeight-r.top+12+'px';else t.style.top=r.bottom+12+'px'}
+ document.body.append(t);return input()}
+async function tutorial(){offline();allow=null;reset();turn=0;draw();hand();say('Practice round');
+ await tip(null,'<b>Welcome, mayor!</b><br>You, Aina and Ben each run a town. Let’s play one practice round.');
+ await tip('#t0 .marks','<b>The prize.</b> These 3 gold slots are for landmarks. Fill all 3 first and you win.');
+ await tip('#t0 .blds',`<b>Your buildings.</b> The die under each one is the roll that wakes it up. Paddy wakes on ${die(1)}. The coin tag is how much it earns.`);
+ const t=await tip('#board','<b>This is the dice board.</b> Hold inside it, swing your finger, and let go. The die bounces off the walls.',1);hide();allow='none';$('bar').innerHTML='';
+ await throwDie(0,1,t);await resolve(0,1);
+ await tip('#t0 .head',`The coin flew from the <b>bank</b> to you because your Paddy woke on ${die(1)}.`);
+ buttons();await tip('#shop','Spend coins in the shop. <b>Open it.</b>',1);shop();
+ await tip('[data-buy="warung"]','<b>Buy the Warung</b> (red). Red buildings take coins from rivals.',1);closeSheet();buy(0,'warung');hide();allow='none';
+ turn=1;draw();$('bar').innerHTML='';say('<b>Aina’s turn</b>');await wait(1200);await throwDie(1,3);await resolve(1,3);
+ await tip('#t0',`Aina rolled ${die(3)} so she <b>paid you</b>. Your Kedai also shows ${die(3)} but it is green: it only pays on your own roll.`);
+ await tip(null,'<b>Colour label = when it pays</b><br>🔵 Blue: any roll, from bank<br>🟢 Green: your roll, from bank<br>🔴 Red: rival’s roll, from them<br>🟣 Purple: your roll, from both rivals<br>Tap ? any time to see this again.');
+ end()}
+function end(){gen++;hide();closeSheet();allow=null;waiting=null;offline();try{localStorage.setItem('pd3','1')}catch(e){}run(game)}
+const run=f=>f().catch(e=>{if(e!='stop')throw e});
+const help=()=>sheet(`<div class="head">How to play<button data-x>Close</button></div><p>Own <b>3 gold landmarks</b> first.<br>Each turn: throw, collect, build one thing.</p>${['padi','kedai','warung','takraw'].map(k=>`<div class="item ${B[k][3]}">${B[k][5]}<p><b>${B[k][3].toUpperCase()}</b><br>${about(k).replace(/ \d+$/,' coins')}</p></div>`).join('')}<p>The die on a building is the roll that wakes it. Two copies pay twice.</p>`);
+const corner=document.createElement('button');corner.id='help';corner.textContent='?';
+$('bank').innerHTML=BANK+'BANK';$('top').append(corner);const spk=corner.cloneNode();spk.id='mute';spk.textContent=muted?'🔇':'🔊';$('top').append(spk);$('board').innerHTML=cube();$('live').style.transform='translate(40px,50px)';$('shadow').style.transform='translate(40px,82px)';
+onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+ sfx('click');
+ if(b.id=='home'){if($('tip')||$('again'))return menu();return sheet('<div class="head">Leave this game?</div><p>Your progress will be lost.</p><div style="display:flex;gap:8px;margin-top:8px"><button data-m="back">Main menu</button><button data-x>Keep playing</button></div>')}
+ if(b.id=='again')return menu();
+ if(b.id=='mute'){muted=!muted;b.textContent=muted?'🔇':'🔊';try{localStorage.setItem('pdm',muted?'1':'0')}catch(e){}return}
+ if(b.dataset.m){const k=b.dataset.m,code=clean($('code')?.value||'').toUpperCase();if($('name')){myName=clean($('name').value);}
+  if(k=='back')return menu();if(k=='start')return send({a:'start'});
+  if(k=='solo'||k=='learn'){leave();offline();$('menu').remove();let seen;try{seen=localStorage.getItem('pd3')}catch(e){}return run(k=='learn'||!seen?tutorial:game)}
+  if(k=='join'&&code.length!=4)return menu('Enter the 4-letter room code.');return connect(k,code)}
+ if(b.id=='auto'){if(!$('tip')){$('bar').innerHTML='';answer()}return}
+ if(b.id=='skip')return end();if(b.id=='next'){hide();return answer()}
+ if(allow&&!b.matches(allow))return;
+ if(b.id=='help'){if(!$('tip'))help()}else if(b.dataset.x!=null)closeSheet();
+ else if(b.id=='shop'){if(allow)answer();else shop()}
+ else if(b.id=='end')answer('end');else if(b.id=='again')menu();
+ else if(b.dataset.buy){closeSheet();answer(b.dataset.buy)}};
+let trail=[];const at=e=>{const r=$('board').getBoundingClientRect();return[e.clientX-r.left-35,e.clientY-r.top-35,e.timeStamp]};
+const drag=p=>{$('live').style.transform=`translate(${p[0]}px,${p[1]}px) scale(1.2)`;$('live').firstChild.style.transform=`rotateX(${p[1]*3}deg) rotateY(${p[0]*3}deg)`;$('shadow').style.transform=`translate(${p[0]+10}px,${p[1]+44}px)`};
+const mine=()=>waiting&&turn==me&&!$('sheet')&&($('tip')?allow=='#board':$('auto'));
+onpointerdown=e=>{const h=e.target.closest('#board');if(h&&mine()){h.setPointerCapture(e.pointerId);trail=[at(e)];drag(trail[0])}};
+onpointermove=e=>{if(!trail.length)return;const p=at(e);trail=[...trail,p].slice(-6);drag(p)};
+onpointerup=onpointercancel=e=>{if(!trail.length)return;const b=at(e),a=trail[0],d=Math.max(16,b[2]-a[2])/16;trail=[];if(!allow)$('bar').innerHTML='';answer([(b[0]-a[0])/d,(b[1]-a[1])/d,b[0],b[1]])};
+reset();draw();menu();
+</script>
+</body>
+</html>
