@@ -363,6 +363,7 @@
         <button type="submit">Notify me</button>
       </form>
       <p class="sub-msg" id="sub-msg" role="status" aria-live="polite"></p>
+      <iframe name="kit-sink" id="kit-sink" hidden title="Signup sink"></iframe>
     </section>
 
     <footer>
@@ -547,7 +548,7 @@
     //   provider: "buttondown" + id: username  (free to 100 subs)
     //   provider: "web3forms" + id: access key (email forwarding only, no list)
     // Leave both empty and the button just opens an email draft to you instead.
-    const NEWSLETTER = { provider: "", id: "" };
+    const NEWSLETTER = { provider: "kit", id: "10409733" };
     const MY_EMAIL = "luqmanalif51@gmail.com";
 
     const subForm = document.getElementById("sub-form");
@@ -557,13 +558,28 @@
       const email = subForm.email.value.trim();
       if (!email) return;
 
-      // Kit and Buttondown take a plain form post, so let the browser do the work
-      // (they show their own confirmation page).
+      // Kit takes a plain form post. Post it into a hidden iframe so the visitor
+      // stays on the page instead of landing on Kit's bare success screen.
       if (NEWSLETTER.provider === "kit" && NEWSLETTER.id) {
+        e.preventDefault();
+        const btn = subForm.querySelector("button");
         subForm.action = `https://app.kit.com/forms/${NEWSLETTER.id}/subscriptions`;
+        subForm.target = "kit-sink";
         subForm.email.setAttribute("name", "email_address");
+        btn.disabled = true;
+        btn.textContent = "Sending…";
+        subForm.submit();
+        subForm.email.setAttribute("name", "email");
+        subForm.reset();
+        setTimeout(() => {
+          btn.disabled = false;
+          btn.textContent = "Notify me";
+          subMsg.className = "sub-msg ok";
+          subMsg.textContent = "Almost there — check your inbox and click the link to confirm.";
+        }, 600);
         return;
       }
+      // Buttondown takes a plain form post too (it shows its own confirmation page).
       if (NEWSLETTER.provider === "buttondown" && NEWSLETTER.id) {
         subForm.action = `https://buttondown.email/api/emails/embed-subscribe/${NEWSLETTER.id}`;
         return;
