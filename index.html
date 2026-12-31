@@ -542,10 +542,10 @@
     });
 
     // Newsletter signup. Pick a provider by filling in NEWSLETTER below.
-    //   provider: "web3forms" + id: access key  (free, no account — key is emailed
-    //             instantly from https://web3forms.com)
-    //   provider: "buttondown" + id: username   (real list manager, free to 100 subs —
-    //             https://buttondown.email)
+    //   provider: "kit" + id: the form id (number) from your Kit form's HTML embed
+    //             — free up to 10,000 subs, unlimited broadcasts, built-in unsubscribe.
+    //   provider: "buttondown" + id: username  (free to 100 subs)
+    //   provider: "web3forms" + id: access key (email forwarding only, no list)
     // Leave both empty and the button just opens an email draft to you instead.
     const NEWSLETTER = { provider: "", id: "" };
     const MY_EMAIL = "luqmanalif51@gmail.com";
@@ -557,7 +557,13 @@
       const email = subForm.email.value.trim();
       if (!email) return;
 
-      // Buttondown takes a plain form post, so let the browser do the work.
+      // Kit and Buttondown take a plain form post, so let the browser do the work
+      // (they show their own confirmation page).
+      if (NEWSLETTER.provider === "kit" && NEWSLETTER.id) {
+        subForm.action = `https://app.kit.com/forms/${NEWSLETTER.id}/subscriptions`;
+        subForm.email.setAttribute("name", "email_address");
+        return;
+      }
       if (NEWSLETTER.provider === "buttondown" && NEWSLETTER.id) {
         subForm.action = `https://buttondown.email/api/emails/embed-subscribe/${NEWSLETTER.id}`;
         return;
