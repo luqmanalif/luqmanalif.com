@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Is That Sewing Machine Worth It? | Cost-Per-Garment Calculator</title>
+<meta name="description" content="A free 20-second calculator: what does each garment actually cost once the machine price is counted? Enter your numbers and see the break-even, savings per garment and the honest verdict.">
+<meta name="theme-color" content="#fbf7f0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#fbf7f0;
+    --paper-2:#f4eee2;
+    --card:#fffdf9;
+    --ink:#25231f;
+    --muted:#6f695b;
+    --line:#e4dccb;
+    --terracotta:#b5502a;
+    --terracotta-soft:#f8e7dd;
+    --sage:#5e7350;
+    --sage-soft:#e9efe3;
+    --gold:#b78a37;
+    --radius:18px;
+    --max:820px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 600px at 80% -10%, #fff8e8 0%, transparent 60%),
+      var(--paper);
+    color:var(--ink);
+    font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+    font-size:17px;
+    line-height:1.55;
+  }
+  a{color:var(--terracotta)}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 20px 56px}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+  /* header */
+  .top{max-width:var(--max);margin:0 auto;padding:18px 20px 0}
+  .brand{
+    display:inline-flex;align-items:center;gap:10px;
+    font-size:12.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--muted);text-decoration:none;
+  }
+  .brand .spool{width:18px;height:18px;border-radius:50%;border:2px solid var(--terracotta);display:inline-block;position:relative}
+  .brand .spool::after{content:"";position:absolute;inset:3px;border-radius:50%;border:2px dashed var(--terracotta);opacity:.6}
+
+  /* hero */
+  .hero{padding:34px 0 22px}
+  .eyebrow{margin:0 0 10px;font-size:12.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--terracotta)}
+  h1{
+    margin:0 0 14px;
+    font-family:'Fraunces',Georgia,serif;
+    font-weight:700;
+    font-size:clamp(2.35rem,7.5vw,4rem);
+    line-height:1.02;
+    letter-spacing:-.02em;
+  }
+  h1 em{font-style:italic;color:var(--terracotta)}
+  .lede{margin:0;max-width:46ch;color:var(--muted);font-size:1.06rem}
+
+  /* cards */
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:26px 24px;
+    margin:18px 0;
+    box-shadow:0 1px 0 rgba(37,35,31,.04), 0 14px 34px -26px rgba(37,35,31,.35);
+  }
+  h2{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:1.5rem;line-height:1.15;margin:0 0 6px;letter-spacing:-.01em}
+  .sub{margin:0 0 18px;color:var(--muted);font-size:.96rem}
+
+  /* inputs */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px 18px}
+  label{display:block;font-weight:600;font-size:.93rem;color:var(--ink)}
+  label .hint{color:var(--muted);font-weight:500}
+  .field{position:relative;margin-top:7px}
+  .field .pre{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+  input[type=number]{
+    width:100%;
+    font:inherit;font-weight:600;font-size:1.06rem;
+    padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;
+    background:#fff;color:var(--ink);
+    -moz-appearance:textfield;
+  }
+  input[type=number]::-webkit-outer-spin-button,
+  input[type=number]::-webkit-inner-spin-button{opacity:.5}
+  input[type=number]:focus{outline:3px solid rgba(181,80,42,.22);border-color:var(--terracotta)}
+  .field.has-pre input{padding-left:30px}
+  .micro{margin:14px 0 0;font-size:.82rem;color:var(--muted)}
+
+  /* result */
+  .result{background:linear-gradient(180deg,#fffdf9 0%, #fbf3e9 100%);border-color:#efe2cf}
+  .result-top{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 18px}
+  .label{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .big{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:clamp(3.1rem,13vw,5rem);line-height:.95;letter-spacing:-.03em;color:var(--terracotta)}
+  .big .unit{display:block;font-family:'Inter',sans-serif;font-weight:600;font-size:.85rem;letter-spacing:.02em;color:var(--muted);margin-top:6px}
+  .save{margin-left:auto;text-align:right;font-size:.95rem;color:var(--muted);max-width:230px}
+  .save strong{display:block;font-size:1.5rem;color:var(--sage);font-family:'Fraunces',Georgia,serif;letter-spacing:-.01em}
+  .save.neg strong{color:var(--terracotta)}
+
+  .stats{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px;margin:24px 0 0;padding:0;border-top:1px solid var(--line)}
+  .stats li{padding:14px 4px 2px;border-bottom:1px solid var(--line)}
+  .stats span{display:block;font-size:.78rem;color:var(--muted);letter-spacing:.02em}
+  .stats strong{font-size:1.12rem;font-weight:600}
+
+  .verdict{
+    margin:22px 0 0;padding:16px 18px;border-left:4px solid var(--terracotta);
+    background:var(--terracotta-soft);border-radius:0 12px 12px 0;font-size:1.05rem;
+  }
+  .verdict b{font-weight:700}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  .btn{
+    appearance:none;border:1.5px solid var(--ink);background:var(--ink);color:#fff;
+    font:inherit;font-weight:600;font-size:.95rem;padding:11px 18px;border-radius:999px;cursor:pointer;
+  }
+  .btn.ghost{background:transparent;color:var(--ink)}
+  .btn:active{transform:translateY(1px)}
+  .btn:focus-visible{outline:3px solid rgba(181,80,42,.45);outline-offset:2px}
+
+  /* gear */
+  .gear-list{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
+  .gear-list a{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    padding:15px 16px;border:1.5px solid var(--line);border-radius:14px;
+    background:#fff;text-decoration:none;color:var(--ink);
+  }
+  .gear-list a:hover{border-color:var(--terracotta)}
+  .gear-list .gl{font-weight:600}
+  .gear-list .gn{display:block;font-size:.82rem;color:var(--muted);font-weight:500}
+  .gear-list .go{flex:none;font-weight:700;color:var(--terracotta);white-space:nowrap}
+  .disclosure{margin:14px 0 0;font-size:.78rem;color:var(--muted)}
+
+  /* email */
+  .email-card{background:var(--sage-soft);border-color:#d5e0cb}
+  form.subscribe{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  form.subscribe input[type=email]{
+    flex:1 1 220px;min-width:0;font:inherit;padding:13px 15px;
+    border:1.5px solid #cfdabf;border-radius:12px;background:#fff;color:var(--ink);
+  }
+  form.subscribe input[type=email]:focus{outline:3px solid rgba(94,115,80,.25);border-color:var(--sage)}
+  .note{margin:10px 0 0;font-size:.85rem;color:var(--muted)}
+  .note.ok{color:var(--sage);font-weight:600}
+
+  /* faq */
+  details{border-top:1px solid var(--line);padding:14px 0}
+  details:first-of-type{border-top:none}
+  summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";color:var(--terracotta);font-weight:700;font-size:1.3rem;line-height:1}
+  details[open] summary::after{content:"–"}
+  details p{margin:10px 0 0;color:var(--muted);font-size:.97rem}
+
+  footer{max-width:var(--max);margin:0 auto;padding:8px 20px 40px;color:var(--muted);font-size:.8rem}
+  @media (max-width:520px){
+    .card{padding:22px 18px}
+    .save{margin-left:0;text-align:left;max-width:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="./"><span class="spool" aria-hidden="true"></span> The Cost-Per-Garment Calculator</a>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">For people who sew</p>
+    <h1>Is that sewing machine <em>worth it?</em></h1>
+    <p class="lede">Put in the price and what you’ll make. In 20 seconds you’ll know what each garment really costs — and whether the machine ever pays you back.</p>
+  </section>
+
+  <section class="card" aria-labelledby="your-numbers">
+    <h2 id="your-numbers">Your numbers</h2>
+    <p class="sub">The defaults are a $1,239 machine, 10 garments a year, kept for 5 years.</p>
+    <div class="grid">
+      <label>Machine price
+        <span class="field has-pre"><span class="pre">$</span>
+          <input id="machine" type="number" inputmode="numeric" min="0" step="10" value="1239" aria-label="Machine price in dollars">
+        </span>
+      </label>
+      <label>Serger / overlocker <span class="hint">(optional)</span>
+        <span class="field has-pre"><span class="pre">$</span>
+          <input id="serger" type="number" inputmode="numeric" min="0" step="10" value="0" aria-label="Serger price in dollars">
+        </span>
+      </label>
+      <label>Garments you make a year
+        <span class="field">
+          <input id="garments" type="number" inputmode="numeric" min="1" step="1" value="10" aria-label="Garments made per year">
+        </span>
+      </label>
+      <label>Fabric cost per garment
+        <span class="field has-pre"><span class="pre">$</span>
+          <input id="fabric" type="number" inputmode="decimal" min="0" step="1" value="15" aria-label="Fabric cost per garment in dollars">
+        </span>
+      </label>
+      <label>Years you’ll keep it
+        <span class="field">
+          <input id="years" type="number" inputmode="numeric" min="1" step="1" value="5" aria-label="Years you will keep the machine">
+        </span>
+      </label>
+      <label>Store price for the same garment
+        <span class="field has-pre"><span class="pre">$</span>
+          <input id="store" type="number" inputmode="decimal" min="0" step="5" value="70" aria-label="Store price for the same garment in dollars">
+        </span>
+      </label>
+    </div>
+    <p class="micro">Doesn’t count your time or thread. It’s the machine math, nothing else.</p>
+  </section>
+
+  <section class="card result" aria-labelledby="result-h">
+    <h2 id="result-h" class="sr-only">Your result</h2>
+    <div class="result-top">
+      <div>
+        <div class="label">Your real cost</div>
+        <div class="big"><span id="costPer">$0.00</span><span class="unit">per garment, all in</span></div>
+      </div>
+      <div class="save" id="saveBox">
+        <span id="saveLabel">vs store</span>
+        <strong id="savePer">$0.00</strong>
+        <span id="saveTotal">over 5 years</span>
+      </div>
+    </div>
+
+    <ul class="stats">
+      <li><span>Machine per garment</span><strong id="machinePer">$0.00</strong></li>
+      <li><span>Fabric per garment</span><strong id="fabricPer">$0.00</strong></li>
+      <li><span>Store price</span><strong id="storePer">$0.00</strong></li>
+      <li><span>Pays for itself</span><strong id="breakeven">—</strong></li>
+    </ul>
+
+    <div class="verdict" id="verdict" aria-live="polite"></div>
+
+    <div class="actions">
+      <button class="btn ghost" id="copy" type="button">Copy my result</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="gear-h">
+    <h2 id="gear-h">If you’re going to buy, buy in this order</h2>
+    <p class="sub">The machine is the big decision. The rest is where the money leaks.</p>
+    <ul class="gear-list" id="gearList"></ul>
+    <p class="disclosure">Some links are affiliate links — we may earn a small commission if you buy through them, at no extra cost to you.</p>
+  </section>
+
+  <section class="card email-card" aria-labelledby="checklist-h">
+    <h2 id="checklist-h">The 5-point checklist before you buy</h2>
+    <p class="sub">What to check before you hand over the card. One email, no newsletter.</p>
+    <form class="subscribe" id="subForm" novalidate>
+      <input id="email" type="email" name="email" autocomplete="email" placeholder="you@example.com" aria-label="Your email address" required>
+      <button class="btn" type="submit">Send the checklist</button>
+    </form>
+    <p class="note" id="subNote" role="status"></p>
+  </section>
+
+  <section class="card" aria-labelledby="faq-h">
+    <h2 id="faq-h">The honest answers</h2>
+    <details>
+      <summary>What does the calculator actually work out?</summary>
+      <p>It spreads the machine and serger price over every garment you’ll make on it, then adds fabric. It does not count your time, thread, patterns or electricity — if it doesn’t pay back on this math, it never pays back.</p>
+    </details>
+    <details>
+      <summary>Why does it say a cheaper machine is often better?</summary>
+      <p>The machine is a fixed cost divided by the number of garments. At 3 garments a year a $1,239 machine adds $83 to every one. At 12 a year it adds $21. If you’re not sure how many you’ll make, the machine is not where you should spend the money.</p>
+    </details>
+    <details>
+      <summary>What should I put for “store price”?</summary>
+      <p>What you would honestly pay for a similar garment. If you’d sew a top you could buy for $15, say $15 — not the price of a designer version you’d never buy.</p>
+    </details>
+    <details>
+      <summary>Is the result saved?</summary>
+      <p>No. Nothing leaves your browser and the numbers aren’t stored anywhere. Use “Copy my result” to keep the link.</p>
+    </details>
+  </section>
+
+</main>
+
+<footer>
+  The Cost-Per-Garment Calculator is a free tool. It is not affiliated with any sewing machine brand.
+</footer>
+
+<script src="config.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var cfg = window.GAS_CONFIG || {};
+  var $ = function (id) { return document.getElementById(id); };
+  var fields = ["machine", "serger", "garments", "fabric", "years", "store"];
+  var usd2 = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 });
+  var usd0 = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+
+  function num(id, fallback) {
+    var v = parseFloat($(id).value);
+    if (!isFinite(v) || v < 0) return fallback;
+    return v;
+  }
+
+  function read() {
+    return {
+      machine: num("machine", 0),
+      serger: num("serger", 0),
+      garments: Math.max(1, Math.round(num("garments", 1))),
+      fabric: num("fabric", 0),
+      years: Math.max(1, Math.round(num("years", 1))),
+      store: num("store", 0)
+    };
+  }
+
+  function calc(d) {
+    var lifetime = d.garments * d.years;
+    var fixed = d.machine + d.serger;
+    var machinePer = fixed / lifetime;
+    var costPer = machinePer + d.fabric;
+    var storeTotal = d.store * lifetime;
+    var costTotal = costPer * lifetime;
+    var savePer = d.store - costPer;
+    var saveTotal = storeTotal - costTotal;
+    var breakeven = (d.store - d.fabric) > 0 ? fixed / (d.store - d.fabric) : Infinity;
+    var breakevenYears = isFinite(breakeven) ? breakeven / d.garments : Infinity;
+    return {
+      lifetime: lifetime, fixed: fixed, machinePer: machinePer, costPer: costPer,
+      savePer: savePer, saveTotal: saveTotal, breakeven: breakeven,
+      breakevenYears: breakevenYears, storeTotal: storeTotal, costTotal: costTotal
+    };
+  }
+
+  function yearsText(y) {
+    if (!isFinite(y)) return "never";
+    if (y <= 1) return "in year 1";
+    if (y < 2) return "in year 2";
+    return "in " + Math.ceil(y) + " years";
+  }
+
+  function verdictFor(d, r) {
+    var never = !isFinite(r.breakevenYears) || r.breakevenYears > d.years;
+
+    if (r.savePer <= 0) {
+      return "<b>Not worth it on this math.</b> At " + d.garments + " garments a year for " + d.years +
+        " years, each one costs " + usd2.format(r.costPer) + " — " + usd2.format(-r.savePer) +
+        " more than buying it. A cheaper machine or more sewing changes the answer.";
+    }
+    if (never) {
+      return "<b>It doesn’t pay back inside " + d.years + " years.</b> You’d need " +
+        Math.ceil(r.breakeven) + " garments to break even — about " + usd2.format(r.breakeven / d.garments).replace("$", "") +
+        " a year for " + Math.ceil(r.breakevenYears) + " years. Or buy a machine under " +
+        usd0.format(Math.max(0, (d.store - d.fabric) * d.garments * d.years - d.serger)) + ".";
+    }
+    if (d.garments <= 3) {
+      return "<b>Only just.</b> At " + d.garments + " garments a year the machine adds " + usd2.format(r.machinePer) +
+        " to each one. It pays back " + yearsText(r.breakevenYears) + " — but only if you really do sew that many.";
+    }
+    if (r.breakevenYears <= 1) {
+      return "<b>Yes — the math works.</b> At " + d.garments + " garments a year the machine pays for itself " +
+        yearsText(r.breakevenYears) + ", then every garment is " + usd2.format(r.costPer) + " instead of " +
+        usd2.format(d.store) + ". " + usd0.format(r.saveTotal) + " saved over " + d.years + " years.";
+    }
+    return "<b>Yes, if you keep it " + d.years + " years.</b> The machine pays for itself " +
+      yearsText(r.breakevenYears) + " (" + Math.ceil(r.breakeven) + " garments), then every garment is " +
+      usd2.format(r.costPer) + " instead of " + usd2.format(d.store) + ". " + usd0.format(r.saveTotal) +
+      " saved over " + d.years + " years.";
+  }
+
+  function render() {
+    var d = read(), r = calc(d);
+
+    $("costPer").textContent = usd2.format(r.costPer);
+    $("machinePer").textContent = usd2.format(r.machinePer);
+    $("fabricPer").textContent = usd2.format(d.fabric);
+    $("storePer").textContent = usd2.format(d.store);
+    $("breakeven").textContent = isFinite(r.breakeven)
+      ? Math.ceil(r.breakeven) + " garments"
+      : "never";
+
+    var box = $("saveBox");
+    if (r.savePer > 0) {
+      box.classList.remove("neg");
+      $("saveLabel").textContent = "You save";
+      $("savePer").textContent = usd2.format(r.savePer) + " / garment";
+      $("saveTotal").textContent = usd0.format(r.saveTotal) + " over " + d.years + " years";
+    } else {
+      box.classList.add("neg");
+      $("saveLabel").textContent = "You lose";
+      $("savePer").textContent = usd2.format(-r.savePer) + " / garment";
+      $("saveTotal").textContent = usd0.format(-r.saveTotal) + " over " + d.years + " years";
+    }
+
+    $("verdict").innerHTML = verdictFor(d, r);
+  }
+
+  // ----- shareable URL -----
+  function toQuery() {
+    var d = read(), p = new URLSearchParams();
+    fields.forEach(function (k) { p.set(k, d[k]); });
+    return p.toString();
+  }
+  function fromQuery() {
+    var p = new URLSearchParams(location.search), any = false;
+    fields.forEach(function (k) {
+      if (p.has(k)) {
+        var v = parseFloat(p.get(k));
+        if (isFinite(v) && v >= 0) { $(k).value = v; any = true; }
+      }
+    });
+    return any;
+  }
+
+  fields.forEach(function (k) { $(k).addEventListener("input", render); });
+
+  $("copy").addEventListener("click", function () {
+    var url = location.origin + location.pathname + "?" + toQuery();
+    var btn = this, old = btn.textContent;
+    function done() { btn.textContent = "Copied ✓"; setTimeout(function () { btn.textContent = old; }, 1600); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done, function () { window.prompt("Copy this link:", url); });
+    } else {
+      window.prompt("Copy this link:", url);
+    }
+  });
+
+  // ----- gear links from config -----
+  (function renderGear() {
+    var links = (cfg.links || {});
+    var order = ["machine", "serger", "starter"];
+    var ul = $("gearList");
+    order.forEach(function (k) {
+      var item = links[k];
+      if (!item || !item.url) return;
+      var li = document.createElement("li");
+      var a = document.createElement("a");
+      a.href = item.url;
+      a.rel = "sponsored nofollow noopener";
+      a.target = "_blank";
+      a.innerHTML = '<span class="gl">' + item.label + (item.note ? '<span class="gn">' + item.note + "</span>" : "") + '</span><span class="go">Check →</span>';
+      li.appendChild(a);
+      ul.appendChild(li);
+    });
+  })();
+
+  // ----- email capture -----
+  $("subForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var note = $("subNote");
+    var email = $("email").value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      note.className = "note";
+      note.textContent = "Please enter a valid email address.";
+      return;
+    }
+    note.className = "note";
+    note.textContent = "Sending…";
+
+    if (!cfg.emailEndpoint) {
+      try { localStorage.setItem("gas_email", email); } catch (err) {}
+      note.className = "note ok";
+      note.textContent = "Saved on this device (email sending isn’t connected yet).";
+      return;
+    }
+
+    fetch(cfg.emailEndpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email, list: cfg.emailListName || "sewing-checklist" })
+    }).then(function (resp) {
+      if (!resp.ok) { throw new Error("bad status " + resp.status); }
+      note.className = "note ok";
+      note.textContent = "Check your inbox — the checklist is on its way.";
+      $("subForm").reset();
+    }).catch(function () {
+      note.className = "note";
+      note.textContent = "That didn’t go through. Try again in a moment.";
+    });
+  });
+
+  // ----- boot -----
+  fromQuery();
+  render();
+})();
+</script>
+</body>
+</html>
