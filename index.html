@@ -475,6 +475,16 @@
     // Easily add new projects here: copy one object, paste below, and update the fields.
     const projects = [
       {
+        title: "Clip Sample Scout",
+        subtitlePrefix: "Short-form ",
+        subtitleHighlight: "clips for podcasts",
+        accentColor: "#e63946",
+        bgGradient: "linear-gradient(135deg, #e63946, #ff9966)",
+        link: "clips.html",
+        screenshot: "images/clips.jpg",
+        cta: "see samples →"
+      },
+      {
         title: "GOO PAINT",
         subtitlePrefix: "Built as a ",
         subtitleHighlight: "shader painting web app",
@@ -536,7 +546,7 @@
           <div class="device tablet">${mediaContent}</div>
           <div class="device phone">${mediaContent}</div>
         </div>
-        <span class="card-go">play →</span>
+        <span class="card-go">${p.cta || "play →"}</span>
       `;
 
       list.appendChild(card);
