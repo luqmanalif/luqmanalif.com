@@ -4,6 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Goo Paint</title>
+<meta name="description" content="Paint on a square canvas in layers, give each layer a living shader (jelly, fire, chrome, galaxy), and export a looping GIF or PNG. Free in your browser.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<meta name="theme-color" content="#0c0c0e">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="luqmanalif.com">
+<meta property="og:title" content="Goo Paint — a shader painting toy">
+<meta property="og:description" content="Paint on a square canvas in layers, give each layer a living shader (jelly, fire, chrome, galaxy), and export a looping GIF or PNG. Free in your browser.">
+<meta property="og:url" content="https://luqmanalif.com/projects/goopaint.html">
+<meta property="og:image" content="https://luqmanalif.com/images/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Goo Paint — a shader painting toy">
+<meta name="twitter:description" content="Paint on a square canvas in layers, give each layer a living shader (jelly, fire, chrome, galaxy), and export a looping GIF or PNG. Free in your browser.">
+<meta name="twitter:image" content="https://luqmanalif.com/images/og.png">
 <meta name="claude:search" content="A neo-brutalist painting app on a square canvas. Paint on separate layers, give each layer an animated shader such as water, fire, neon or glitch, blend them, then export a PNG or short video.">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -21,6 +37,9 @@ button:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #2f6bff;outline-offset:2px}
 button[aria-pressed=true]{background:var(--lime);color:var(--on)}
 #share{background:var(--pink);color:var(--on)}
+#home{font:inherit;font-weight:800;color:var(--ink);background:var(--card);border:2.5px solid var(--ink);border-radius:10px;box-shadow:3px 3px 0 var(--ink);min-height:38px;padding:4px 11px;display:inline-flex;align-items:center;text-decoration:none}
+#home:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+@media(max-width:430px){header.row{gap:6px}header.row button,header.row a{padding-left:8px;padding-right:8px}h1{font-size:17px}}
 #stage{flex:1;min-height:0;display:grid;place-items:center}
 #view{border:2.5px solid var(--ink);border-radius:14px;box-shadow:6px 6px 0 var(--ink);touch-action:none;background:#fff;cursor:crosshair}
 .tools button{flex:1;height:50px;font-weight:800;font-size:14px;display:flex;gap:8px;align-items:center;justify-content:center}
@@ -59,7 +78,7 @@ input[type=color]{width:100%;height:40px;border:2.5px solid var(--ink);border-ra
 </head>
 <body>
 <div id="app">
-<header class="row"><h1>Goo Paint</h1><button id="help" aria-label="How to use">?</button><button id="undo">Undo</button><button id="export">Export</button><button id="share">Share</button></header>
+<header class="row"><h1>Goo Paint</h1><a id="home" href="/" aria-label="All projects" title="All projects">←</a><button id="help" aria-label="How to use">?</button><button id="undo">Undo</button><button id="export">Export</button><button id="share">Share</button></header>
 <div id="stage"><canvas id="view" width="768" height="768" aria-label="Painting canvas"></canvas></div>
 <div class="row tools">
 <button id="colour"><span id="dot"></span>Colour</button>
@@ -78,7 +97,7 @@ input[type=color]{width:100%;height:40px;border:2.5px solid var(--ink);border-ra
 <li>Open <b>Layers</b> and tap <b>Add layer</b> to give another part its own shader.</li>
 <li>Try Goo or Jelly on a top layer to see through to the paint below.</li>
 <li>Tap <b>Export</b> to make a looping GIF, or <b>Share</b> to post it with #goopaint. Save your work before leaving, because it isn’t stored.</li>
-</ol><button id="start" aria-pressed="true">Start painting</button></div></div>
+</ol><p style="margin:10px 0 0;font-size:12px">Made by <a href="/" style="color:#2f6bff">Luqman Alif</a> — more toys, and <a href="/#subscribe" style="color:#2f6bff">get the next one</a>.</p><button id="start" aria-pressed="true">Start painting</button></div></div>
 <script>
 const $=i=>document.getElementById(i),S=768,view=$('view'),panel=$('panel');
 const SHADERS=['Plain','Jelly','Goo','Clay','Fire','Stone','Lava','Chrome','Holo','Glow','Galaxy','Cardboard','Mud','Smoke','Light','Lightning'];

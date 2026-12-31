@@ -2,6 +2,22 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Asylum Exposure</title>
+<meta name="description" content="A portrait horror photography game. Explore an asylum room by room, fend off ghosts with your camera, trade drops for lenses and collect illustrated ghost portraits.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<meta name="theme-color" content="#0c0c0e">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="luqmanalif.com">
+<meta property="og:title" content="Asylum Exposure — a horror photography demo">
+<meta property="og:description" content="A portrait horror photography game. Explore an asylum room by room, fend off ghosts with your camera, trade drops for lenses and collect illustrated ghost portraits.">
+<meta property="og:url" content="https://luqmanalif.com/projects/asylum-exposure.html">
+<meta property="og:image" content="https://luqmanalif.com/images/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Asylum Exposure — a horror photography demo">
+<meta name="twitter:description" content="A portrait horror photography game. Explore an asylum room by room, fend off ghosts with your camera, trade drops for lenses and collect illustrated ghost portraits.">
+<meta name="twitter:image" content="https://luqmanalif.com/images/og.png">
 <meta name="claude:search" content="A portrait horror photography game. Explore an asylum room by room, damage hostile ghosts with your camera, trade their drops to patients for lenses, and collect illustrated ghost portraits. Painterly, muted, with a map and tutorial.">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
@@ -1202,7 +1218,7 @@ function loop(ms){
 }
 try{
  reset();
- open('<h2>YOUR ASSIGNMENT</h2><p>Your boss: “Three ghosts haunt the old asylum. Photograph them. No, you are not paid.”<br><br>Check <b style="color:#a7d8af">LOADOUT</b> to mount unlocked camera modules, and listen closely in the North Hall.</p>',[['START',()=>{wake();close()}]]);
+ open('<h2>YOUR ASSIGNMENT</h2><p>Your boss: “Three ghosts haunt the old asylum. Photograph them. No, you are not paid.”<br><br>Check <b style="color:#a7d8af">LOADOUT</b> to mount unlocked camera modules, and listen closely in the North Hall.</p><p style="margin-top:8px"><a href="/" style="color:#a7d8af">← all projects</a> · <a href="/#subscribe" style="color:#a7d8af">get the next one</a></p>',[['START',()=>{wake();close()}]]);
 }catch(err){
  console.error(err);
  open('<h2>YOUR ASSIGNMENT</h2><p>Tap START to enter the asylum.</p>',[['START',()=>close()]]);

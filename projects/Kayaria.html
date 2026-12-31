@@ -4,6 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kayaria</title>
+<meta name="description" content="A pixel-art dice town game against two computer mayors. Flick a die, move coins between the bank and towns, buy buildings and be first to own three golden landmarks.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<meta name="theme-color" content="#0c0c0e">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="luqmanalif.com">
+<meta property="og:title" content="Kayaria — a pixel-art dice town game">
+<meta property="og:description" content="A pixel-art dice town game against two computer mayors. Flick a die, move coins between the bank and towns, buy buildings and be first to own three golden landmarks.">
+<meta property="og:url" content="https://luqmanalif.com/projects/Kayaria.html">
+<meta property="og:image" content="https://luqmanalif.com/images/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Kayaria — a pixel-art dice town game">
+<meta name="twitter:description" content="A pixel-art dice town game against two computer mayors. Flick a die, move coins between the bank and towns, buy buildings and be first to own three golden landmarks.">
+<meta name="twitter:image" content="https://luqmanalif.com/images/og.png">
 <meta name="claude:search" content="A pixel art dice town game for phones against two computer mayors. Flick a die, watch coins fly between the bank and towns, buy buildings from a shop and be first to own three golden landmarks.">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap');
@@ -75,6 +91,9 @@ body{background:#05030a}
 #menu h1{font-size:44px;color:#ffd35c;text-shadow:0 4px 0 #a8660f,0 0 20px #ffd35c}
 #menu input{font:700 20px 'Pixelify Sans',monospace;padding:10px;border:4px solid #b08c94;border-radius:6px;background:#120e1e;color:#fff4d6;text-align:center;width:100%;min-width:0}
 #menu .rowx{display:flex;gap:8px}
+#menu .site-links{font-size:13px;line-height:1.5;margin-top:4px}
+#menu .site-links a{color:#7df9ff;text-decoration:none;border-bottom:1px dotted #7df9ff80}
+#menu .site-links a:hover{color:#ffd35c}
 #top{display:flex;gap:6px;align-items:center;flex:none}#top button{padding:4px 10px;height:34px;width:auto}#top b{flex:1;text-align:center;color:#ffd35c;font-size:18px}
 #bar{min-height:58px}
 #town{width:100%;flex:none;image-rendering:pixelated;border:4px solid #b08c94;border-radius:8px}
@@ -228,7 +247,7 @@ let myName='';try{localStorage.removeItem('pdn')}catch(e){}
 const clean=t=>String(t).replace(/[<>&"']/g,'').trim().slice(0,12);
 function leave(){gen++;hide();closeSheet();allow=null;waiting=null;const w=ws;ws=null;inbox=[];w&&w.close()}
 function menu(note=''){leave();let m=$('menu');if(!m){m=document.createElement('div');m.id='menu';document.body.append(m)}
- m.innerHTML=`<h1>Kayaria</h1><canvas id="town" width="160" height="96" role="img" aria-label="A quiet town at dusk"></canvas><input id="name" name="guest-nickname" autocomplete="off" maxlength="12" placeholder="Your guest name" value="${myName}" aria-label="Guest name"><button data-m="solo">Play vs computers</button><button data-m="quick">Play with random people</button><button data-m="make">Make a private room</button><div class="rowx"><input id="code" maxlength="4" placeholder="CODE" aria-label="Room code"><button data-m="join">Join</button></div><button data-m="learn">Tutorial</button><p>${note}</p>`;scene($('town'))}
+ m.innerHTML=`<h1>Kayaria</h1><canvas id="town" width="160" height="96" role="img" aria-label="A quiet town at dusk"></canvas><input id="name" name="guest-nickname" autocomplete="off" maxlength="12" placeholder="Your guest name" value="${myName}" aria-label="Guest name"><button data-m="solo">Play vs computers</button><button data-m="quick">Play with random people</button><button data-m="make">Make a private room</button><div class="rowx"><input id="code" maxlength="4" placeholder="CODE" aria-label="Room code"><button data-m="join">Join</button></div><button data-m="learn">Tutorial</button><p>${note}</p><p class="site-links"><a href="/">← all projects</a> · <a href="/#subscribe">get the next one</a></p>`;scene($('town'))}
 // cosy dusk town behind the menu
 function scene(c){const q=c.getContext('2d'),f=(col,x,y,w=1,h=1)=>{q.fillStyle=col;q.fillRect(x|0,y|0,w,h)},dot=(col,x,y,r)=>{for(let j=-r;j<=r;j++){const w=Math.sqrt(r*r-j*j)|0;f(col,x-w,y+j,w*2+1)}};
  const loop=ms=>{if(!c.isConnected)return;const t=ms/1000;

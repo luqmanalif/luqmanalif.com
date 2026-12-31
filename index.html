@@ -4,6 +4,24 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Luqman Alif — Attention Engineer, Creative Vibecoder</title>
+  <meta name="description" content="Small fun web things by Luqman Alif — free browser games and toys you can play right now. Goo Paint, Kayaria, Dice Dating, Asylum Exposure." />
+  <link rel="canonical" href="https://luqmanalif.com/" />
+  <meta name="theme-color" content="#0c0c0e" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="luqmanalif.com" />
+  <meta property="og:title" content="Luqman Alif — attention engineer, creative vibecoder" />
+  <meta property="og:description" content="Small fun web things — free browser games and toys. Play, poke around, see what's next." />
+  <meta property="og:url" content="https://luqmanalif.com/" />
+  <meta property="og:image" content="https://luqmanalif.com/images/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Luqman Alif — small fun web things: Goo Paint, Dice Dating, Kayaria, Asylum Exposure" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Luqman Alif — attention engineer, creative vibecoder" />
+  <meta name="twitter:description" content="Small fun web things — free browser games and toys. Play, poke around, see what's next." />
+  <meta name="twitter:image" content="https://luqmanalif.com/images/og.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,500;0,9..40,700;0,9..40,900;1,9..40,400&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
@@ -86,6 +104,14 @@
     .email:hover {
       color: var(--white);
       text-decoration: underline;
+    }
+
+    .intro {
+      max-width: 42ch;
+      margin: 14px auto 0;
+      font-size: 0.98rem;
+      line-height: 1.5;
+      color: #c7c4bc;
     }
 
     /* Project Cards */
@@ -178,13 +204,141 @@
       display: block;
     }
 
+    .card-go {
+      display: inline-block;
+      margin-top: 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--ink);
+      opacity: 0.55;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .card:hover .card-go,
+    .card:focus-visible .card-go {
+      opacity: 1;
+      transform: translateX(3px);
+    }
+
+    /* Subscribe */
+    .subscribe {
+      margin-top: 6px;
+      padding: 26px 22px 24px;
+      border: 1px solid #26262b;
+      border-radius: 6px;
+      text-align: center;
+    }
+
+    .subscribe h2 {
+      font-family: 'Syne', 'DM Sans', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .subscribe p {
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: #c7c4bc;
+      max-width: 40ch;
+      margin: 0 auto;
+    }
+
+    .subscribe form {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .subscribe input[type="email"] {
+      flex: 1 1 220px;
+      min-width: 0;
+      max-width: 300px;
+      font: inherit;
+      font-size: 0.95rem;
+      padding: 11px 13px;
+      border-radius: 4px;
+      border: 1px solid #3a3a40;
+      background: #16161a;
+      color: var(--white);
+    }
+
+    .subscribe input[type="email"]::placeholder {
+      color: #7d7a73;
+    }
+
+    .subscribe input[type="email"]:focus-visible,
+    .subscribe button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .subscribe button {
+      font: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 11px 18px;
+      border: 0;
+      border-radius: 4px;
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .subscribe button:hover {
+      background: #c62f3b;
+    }
+
+    .subscribe button:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+
+    .sub-msg {
+      margin-top: 12px;
+      font-size: 0.9rem;
+      min-height: 1.2em;
+      color: #c7c4bc;
+    }
+
+    .sub-msg.ok {
+      color: #9fe08a;
+    }
+
+    .sub-msg.err {
+      color: #ff8a80;
+    }
+
     /* Footer */
     footer {
       text-align: center;
-      padding: 20px 0 8px;
+      padding: 14px 0 8px;
       font-size: 0.92rem;
       color: #8f8c84;
       letter-spacing: 0.02em;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 18px;
+      justify-content: center;
+      margin-bottom: 10px;
+      font-size: 0.95rem;
+    }
+
+    .footer-links a {
+      color: #c7c4bc;
+      text-decoration: none;
+    }
+
+    .footer-links a:hover {
+      color: var(--white);
+      text-decoration: underline;
     }
   </style>
 </head>
@@ -195,13 +349,28 @@
       <h1 class="name">
         <span class="light">LUQMAN</span><span class="bold">ALIF</span>
       </h1>
-      <a class="email" href="mailto:you@luqmanalif.com">you@luqmanalif.com</a>
+      <a class="email" href="mailto:luqmanalif51@gmail.com">luqmanalif51@gmail.com</a>
+      <p class="intro">Small fun web things, built in my spare hours. Free to play, and some of them end up for sale.</p>
     </header>
 
     <main class="projects" id="projects-list"></main>
 
+    <section class="subscribe" id="subscribe">
+      <h2>Get the next one</h2>
+      <p>I make something new every few weeks. Leave your email and I'll tell you when the next game or toy is out — nothing else, no spam.</p>
+      <form id="sub-form" method="post" action="">
+        <input type="email" name="email" required placeholder="you@email.com" aria-label="Your email address" autocomplete="email" />
+        <button type="submit">Notify me</button>
+      </form>
+      <p class="sub-msg" id="sub-msg" role="status" aria-live="polite"></p>
+    </section>
+
     <footer>
-      more projects soon
+      <div class="footer-links">
+        <a href="https://github.com/luqmanalif" target="_blank" rel="noopener">GitHub</a>
+        <a href="mailto:luqmanalif51@gmail.com">Email me</a>
+      </div>
+      <div>more projects soon</div>
     </footer>
   </div>
 
@@ -366,10 +535,78 @@
           <div class="device tablet">${mediaContent}</div>
           <div class="device phone">${mediaContent}</div>
         </div>
+        <span class="card-go">play →</span>
       `;
 
       list.appendChild(card);
     });
+
+    // Newsletter signup. Pick a provider by filling in NEWSLETTER below.
+    //   provider: "web3forms" + id: access key  (free, no account — key is emailed
+    //             instantly from https://web3forms.com)
+    //   provider: "buttondown" + id: username   (real list manager, free to 100 subs —
+    //             https://buttondown.email)
+    // Leave both empty and the button just opens an email draft to you instead.
+    const NEWSLETTER = { provider: "", id: "" };
+    const MY_EMAIL = "luqmanalif51@gmail.com";
+
+    const subForm = document.getElementById("sub-form");
+    const subMsg = document.getElementById("sub-msg");
+
+    subForm.addEventListener("submit", async (e) => {
+      const email = subForm.email.value.trim();
+      if (!email) return;
+
+      // Buttondown takes a plain form post, so let the browser do the work.
+      if (NEWSLETTER.provider === "buttondown" && NEWSLETTER.id) {
+        subForm.action = `https://buttondown.email/api/emails/embed-subscribe/${NEWSLETTER.id}`;
+        return;
+      }
+
+      e.preventDefault();
+      const btn = subForm.querySelector("button");
+      subMsg.className = "sub-msg";
+      subMsg.textContent = "";
+
+      if (NEWSLETTER.provider === "web3forms" && NEWSLETTER.id) {
+        btn.disabled = true;
+        btn.textContent = "Sending…";
+        try {
+          const res = await fetch("https://api.web3forms.com/submit", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({
+              access_key: NEWSLETTER.id,
+              email,
+              subject: "luqmanalif.com — new subscriber",
+              source: location.pathname,
+              botcheck: ""
+            })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || data.success === false) throw new Error("bad response");
+          subMsg.className = "sub-msg ok";
+          subMsg.textContent = "You're on the list. I'll only email when something new is out.";
+          subForm.reset();
+        } catch (err) {
+          subMsg.className = "sub-msg err";
+          subMsg.textContent = `That didn't go through. Email ${MY_EMAIL} and I'll add you.`;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Notify me";
+        }
+        return;
+      }
+
+      // No provider configured yet: fall back to an email draft.
+      location.href = `mailto:${MY_EMAIL}?subject=${encodeURIComponent("Add me to the list")}&body=${encodeURIComponent("Please add this email to the list: " + email)}`;
+      subMsg.className = "sub-msg ok";
+      subMsg.textContent = `Opening your email app — or just write to ${MY_EMAIL}.`;
+    });
   </script>
+
+  <!-- Cloudflare Web Analytics: turn it on in the Cloudflare dashboard
+       (Pages project -> Metrics -> Web Analytics). Cloudflare injects the
+       beacon automatically for Pages projects; no script tag needed here. -->
 </body>
 </html>

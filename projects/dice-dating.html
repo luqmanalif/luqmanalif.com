@@ -1,5 +1,21 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Surat Dalam Laci</title>
+<meta name="description" content="A Malaysian school romance mystery. Throw a die each day to land in the heartbeat zone, hear her memories and work out who wrote the letter. Free in your browser.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<meta name="theme-color" content="#0c0c0e">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="luqmanalif.com">
+<meta property="og:title" content="Dice Dating — Surat Dalam Laci">
+<meta property="og:description" content="A Malaysian school romance mystery. Throw a die each day to land in the heartbeat zone, hear her memories and work out who wrote the letter. Free in your browser.">
+<meta property="og:url" content="https://luqmanalif.com/projects/dice-dating.html">
+<meta property="og:image" content="https://luqmanalif.com/images/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dice Dating — Surat Dalam Laci">
+<meta name="twitter:description" content="A Malaysian school romance mystery. Throw a die each day to land in the heartbeat zone, hear her memories and work out who wrote the letter. Free in your browser.">
+<meta name="twitter:image" content="https://luqmanalif.com/images/og.png">
 <meta name="claude:search" content="A Malaysian school romance mystery. Over five days, throw one die at a time to land in a girl's heartbeat zone, hear her memories and find who wrote the letter. Portraits, push-your-luck dice, visual novel.">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans&display=swap" rel="stylesheet">
 <style>
@@ -23,7 +39,9 @@ b.pip{width:8px;height:8px;background:var(--bg);place-self:center}#shadow{positi
 .spot{position:relative;z-index:21;box-shadow:0 0 0 4px var(--pink),0 0 0 999px #000b;background:var(--bg)}
 #coach{position:fixed;left:12px;right:12px;bottom:12px;max-width:400px;margin:auto;z-index:25;background:var(--bg);border:3px solid var(--pink);padding:12px;white-space:pre-line}#coach:empty{display:none}
 @media(prefers-reduced-motion:reduce){#heart{animation:none}}
-</style></head><body><main id="app"></main><div id="coach" role="dialog"></div>
+.site-links{margin:14px 0 24px;text-align:center;font-size:13px;line-height:1.5}
+.site-links a{color:var(--cyan);text-decoration:none;border-bottom:1px dotted #6cc7e880}
+.site-links a:hover{color:var(--ink)}</style></head><body><main id="app"></main><div id="coach" role="dialog"></div>
 <script id="logic">
 // ===== Pure rules: no DOM, no mutation =====
 const GIRLS={aisya:{name:'Aisya',zone:[10,13],trait:'Quiet. Too much scares her off.'},dayah:{name:'Dayah',zone:[13,16],trait:'Bold. She likes you to try hard.'},mei:{name:'Mei',zone:null,trait:'Unpredictable. Her zone moves daily.'}};
@@ -92,7 +110,7 @@ const bust=(id,mood='calm')=>{const skin=id==='dayah'?'#c68662':'#f6cba8',shade=
  <g fill="none" stroke="${line}" stroke-width="3" stroke-linecap="round"><path d="${brow}"/><path d="M151 112q-1 10-5 15q3 3 8 1" stroke="${shade}" stroke-width="2"/><path d="${mouth}" stroke="#8a2f45" ${mood==='happy'?'fill="#8a2f45"':''}/></g>
  ${mood==='shy'?'<g fill="#ee6a9f" opacity=".5"><ellipse cx="128" cy="128" rx="10" ry="5"/><ellipse cx="172" cy="128" rx="10" ry="5"/></g>':''}</svg>`};
 /** Screen builder: header, art, text and buttons. */
-const screen=(head,art,text,btns)=>{cancelAnimationFrame(raf);beat(0);app.innerHTML=`<div class="row" id="hud"></div>${art}<div class="box" id="talk"></div><div id="extra"></div><div id="acts"></div>`;hud(head);say(text);buttons(btns);scrollTo(0,0)};
+const screen=(head,art,text,btns)=>{cancelAnimationFrame(raf);beat(0);app.innerHTML=`<div class="row" id="hud"></div>${art}<div class="box" id="talk"></div><div id="extra"></div><div id="acts"></div><p class="site-links"><a href="/">← all projects</a> · <a href="/#subscribe">get the next one</a></p>`;hud(head);say(text);buttons(btns);scrollTo(0,0)};
 const say=t=>$('talk').textContent=t;
 const mk=(l,f)=>{const b=document.createElement('button');b.textContent=l;b.onclick=()=>{tone(600,.04);f()};return b};
 const buttons=l=>($('acts').className=[3,5,6].includes(l.length)?'three':'',$('acts')).replaceChildren(...l.map(([a,f])=>mk(a,f)));
